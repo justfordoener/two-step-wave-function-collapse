@@ -1,0 +1,32 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TGS {
+    public class Demo13 : MonoBehaviour {
+
+        TerrainGridSystem tgs;
+
+        void Start() {
+            tgs = TerrainGridSystem.instance;
+            tgs.OnTerritoryClick += Tgs_OnTerritoryClick;
+
+            // Mark the centroid of each territory region (the centroid always lays inside the polygon)
+            foreach(Territory territory in tgs.territories) {
+                if (!territory.isEmpty) {
+                    Vector2 centroid = territory.GetCentroid(); // you can also use tgs.TerritoryGetCentroid(..) method.
+                    GameObject o = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    o.transform.position = tgs.transform.TransformPoint(centroid);
+                    o.transform.localScale = Vector3.one * 10f;
+                }
+            }
+        }
+
+        private void Tgs_OnTerritoryClick(TerrainGridSystem tgs, int territoryIndex, int buttonIndex) {
+            Debug.Log("Hiding territory index " + territoryIndex);
+            tgs.TerritorySetVisible(territoryIndex, false);
+        }
+
+    }
+
+}
