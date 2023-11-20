@@ -94,7 +94,7 @@ GameObject:
   - component: {fileID: 8737863177218443320}
   - component: {fileID: 4371536386213580716}
   m_Layer: 8
-  m_Name: PF_HexTerrain_Top_Surface_Dirt
+  m_Name: Dirt_6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

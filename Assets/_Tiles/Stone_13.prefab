@@ -261,7 +261,7 @@ GameObject:
   - component: {fileID: 3958351166140381840}
   - component: {fileID: 8570049153850334069}
   m_Layer: 8
-  m_Name: Stone_03
+  m_Name: Stone_13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

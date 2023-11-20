@@ -260,7 +260,7 @@ GameObject:
   - component: {fileID: 6457879780508654623}
   - component: {fileID: 104575358525102468}
   m_Layer: 8
-  m_Name: Grass_Flat
+  m_Name: Grass_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

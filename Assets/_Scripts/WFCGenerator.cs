@@ -1,10 +1,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using TGS;
 using UnityEngine;
-
+using UnityEngine.SceneManagement;
 
 public class WFCGenerator : MonoBehaviour
 {
@@ -14,7 +15,7 @@ public class WFCGenerator : MonoBehaviour
     GameObject[] tiles = null;
 
     [SerializeField]
-    GameObject[] inputMap = null;
+    List<GameObject> inputMap = null;
 
     bool finishedRendering = false;
     bool finishedGenerating = false;
@@ -30,7 +31,6 @@ public class WFCGenerator : MonoBehaviour
         // Get a reference to Terrain Grid System's API
         tgs = TerrainGridSystem.instance;
         Generate();
-        DisplayCells();
     }
 
 
@@ -48,29 +48,51 @@ public class WFCGenerator : MonoBehaviour
     private void Analzye()
     {
         // detect input map and fill gameObjects into inputMap[]
+        GameObject[] sceneObjects = (GameObject[]) FindObjectsOfType(typeof(GameObject));
+        if (sceneObjects == null || sceneObjects.Length == 0)
+        {
+            Debug.LogError("no objects in biomes scene");
+            return;
+        }
+        foreach (var gameObject in sceneObjects) {
+            if (gameObject.layer == 8)  // number of hexgridsnap layer, which all tiles have
+            {
+                inputMap.Add(gameObject);
+                Destroy(gameObject);
+            }
+        }
 
         // fill pattern list
         patterns = new List<byte[]>();
-        if (inputMap == null)
+        if (inputMap == null || inputMap.Count == 0)
         {
             Debug.LogError("we're missing an input!");
+            return;
         }
-        foreach (var cell in inputMap)
-        {
-            byte[] pattern = new byte[Enum.GetNames(typeof(CELL_SIDES_POINTY_TOP)).Length];
-            List<Cell> neigbours = tgs.CellGetNeighbours(tgs.CellGetAtPosition(cell.transform.position, true));
+        foreach (var tile in inputMap) { 
+            byte[] pattern = new byte[Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length];
+            List<Cell> neigbours = tgs.CellGetNeighbours(tgs.CellGetAtPosition(tile.transform.position, true));
             for (int i = 0; i < neigbours.Count; i++)
             {
                 pattern[i] = (byte)neigbours[i].index;
             }
             patterns.Add(pattern);
-            Debug.Log("hi");
         }
 
-        Debug.Log(patterns[3][1]);
-        
+        Debug.Log(patterns[12][0]);
+        Debug.Log(patterns[12][1]);
+        Debug.Log(patterns[12][2]);
+        Debug.Log(patterns[12][3]);
+        Debug.Log(patterns[12][4]);
+        Debug.Log(patterns[12][5]);
+
 
         // calculate adjacency matrix from these patterns
+        // TODO: track unique tile IDs (oben) to determine the dimension of the matrices.
+        for (int i = 0; i < Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length; i++)
+        {
+            // calculate half of the matrix and mirror it
+        }
     }
 
     private void Observe()

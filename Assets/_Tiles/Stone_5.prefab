@@ -94,7 +94,7 @@ GameObject:
   - component: {fileID: 6783088214263941955}
   - component: {fileID: 887118450540293041}
   m_Layer: 8
-  m_Name: PF_HexTerrain_Top_Surface
+  m_Name: Stone_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

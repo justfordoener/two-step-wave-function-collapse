@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2207002328838168486
+--- !u!1 &3144089990339553961
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,83 +8,66 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1363424775327555375}
-  - component: {fileID: 3761403500430679602}
-  - component: {fileID: 8937359294025068455}
-  m_Layer: 8
-  m_Name: Stone_01
+  - component: {fileID: 4017748261930677842}
+  - component: {fileID: 3786252820195901996}
+  m_Layer: 0
+  m_Name: Rocks_8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
   m_IsActive: 1
---- !u!4 &1363424775327555375
+--- !u!4 &4017748261930677842
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2207002328838168486}
+  m_GameObject: {fileID: 3144089990339553961}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 42.62, y: -2.9814582, z: 3.6}
-  m_LocalScale: {x: 2.1, y: 2.1, z: 2.1}
+  m_LocalPosition: {x: 30.249994, y: -4.6899014, z: -1.19}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1578240206748051367}
-  - {fileID: 7998110973365505274}
-  - {fileID: 4389105619475721404}
-  - {fileID: 2023689346457593329}
+  - {fileID: 616343525662492435}
+  - {fileID: 6575795716004048092}
+  - {fileID: 3377572630080992691}
+  - {fileID: 5174439768098461850}
   m_Father: {fileID: 0}
-  m_RootOrder: 3
+  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!205 &3761403500430679602
+--- !u!205 &3786252820195901996
 LODGroup:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2207002328838168486}
+  m_GameObject: {fileID: 3144089990339553961}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: -0.0013187528, y: 0.08749231, z: 0.003288269}
-  m_Size: 1.4670577
+  m_LocalReferencePoint: {x: 0.013230741, y: 0.22697783, z: -0.002655387}
+  m_Size: 1.2656792
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.25
+  - screenRelativeHeight: 0.12065953
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 4700699843465913340}
-  - screenRelativeHeight: 0.036033105
+    - renderer: {fileID: 177495039580693624}
+  - screenRelativeHeight: 0.061071184
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 3072466202983316569}
-  - screenRelativeHeight: 0.0063806404
+    - renderer: {fileID: 4181912564358699276}
+  - screenRelativeHeight: 0.030931601
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 7385999034635569847}
+    - renderer: {fileID: 1456580718409106581}
+  - screenRelativeHeight: 0.01
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6124935894113801040}
   m_Enabled: 1
---- !u!114 &8937359294025068455
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2207002328838168486}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b75f94eb7ab63f642814c1ddc0cdfd31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_positionOffset: {x: 0, y: 0.05, z: 0}
-  m_displayPositionOffsetDebug: 0
-  m_minScalingOffset: {x: 1, y: 1, z: 1}
-  m_maxScalingOffset: {x: 1, y: 1, z: 1}
-  m_useSingleScaleFactor: 1
-  m_enableRandomScalingOnClick: 0
-  m_alwaysDisableRotationSnapping: 0
-  m_alwaysDisableRotationChangeOnClick: 0
---- !u!1 &3623702928532795142
+--- !u!1 &6655715055471488767
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -92,46 +75,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4389105619475721404}
-  - component: {fileID: 4336190072601168774}
-  - component: {fileID: 7385999034635569847}
-  m_Layer: 8
-  m_Name: HexBoard_StoneVar2_LOD2
+  - component: {fileID: 3377572630080992691}
+  - component: {fileID: 322719372574163051}
+  - component: {fileID: 1456580718409106581}
+  m_Layer: 0
+  m_Name: HexTerrain_LargeRock_2_LOD2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
   m_IsActive: 1
---- !u!4 &4389105619475721404
+--- !u!4 &3377572630080992691
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3623702928532795142}
+  m_GameObject: {fileID: 6655715055471488767}
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0, y: 1.7763567e-16, z: 0}
+  m_LocalScale: {x: 1.103125, y: 1, z: 1.103125}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1363424775327555375}
+  m_Father: {fileID: 4017748261930677842}
   m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4336190072601168774
+--- !u!33 &322719372574163051
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3623702928532795142}
-  m_Mesh: {fileID: -2193992445372791855, guid: 4d95ce37caf781f41bf77ba1f8c62f06, type: 3}
---- !u!23 &7385999034635569847
+  m_GameObject: {fileID: 6655715055471488767}
+  m_Mesh: {fileID: -6412970726558122704, guid: 8f651b1730b546640bf24280699a5d93, type: 3}
+--- !u!23 &1456580718409106581
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3623702928532795142}
+  m_GameObject: {fileID: 6655715055471488767}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -145,7 +128,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8148c5f229ccb874ca4b908e956b5578, type: 2}
+  - {fileID: 2100000, guid: f605c5a439adc6349b54c68491dfb8de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -167,7 +150,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3852102101131432270
+--- !u!1 &7797531051892350220
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -175,46 +158,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2023689346457593329}
-  - component: {fileID: 3305511339318525082}
-  - component: {fileID: 4498786982542400074}
-  m_Layer: 8
-  m_Name: HexBoard_StoneVar2_LOD3
+  - component: {fileID: 5174439768098461850}
+  - component: {fileID: 7033279385909279099}
+  - component: {fileID: 6124935894113801040}
+  m_Layer: 0
+  m_Name: HexTerrain_LargeRock_2_LOD3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
   m_IsActive: 1
---- !u!4 &2023689346457593329
+--- !u!4 &5174439768098461850
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3852102101131432270}
+  m_GameObject: {fileID: 7797531051892350220}
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0, y: 1.7763567e-16, z: 0}
+  m_LocalScale: {x: 1.225806, y: 1, z: 1.225806}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1363424775327555375}
+  m_Father: {fileID: 4017748261930677842}
   m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3305511339318525082
+--- !u!33 &7033279385909279099
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3852102101131432270}
-  m_Mesh: {fileID: -7358758335346522692, guid: 4d95ce37caf781f41bf77ba1f8c62f06, type: 3}
---- !u!23 &4498786982542400074
+  m_GameObject: {fileID: 7797531051892350220}
+  m_Mesh: {fileID: 736743322890284320, guid: 8f651b1730b546640bf24280699a5d93, type: 3}
+--- !u!23 &6124935894113801040
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3852102101131432270}
+  m_GameObject: {fileID: 7797531051892350220}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -228,7 +211,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8148c5f229ccb874ca4b908e956b5578, type: 2}
+  - {fileID: 2100000, guid: f605c5a439adc6349b54c68491dfb8de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -250,7 +233,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4295325554225063042
+--- !u!1 &8091854414132159118
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -258,46 +241,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1578240206748051367}
-  - component: {fileID: 784042451623651266}
-  - component: {fileID: 4700699843465913340}
-  m_Layer: 8
-  m_Name: HexBoard_StoneVar2_LOD0
+  - component: {fileID: 616343525662492435}
+  - component: {fileID: 4948865054011480168}
+  - component: {fileID: 177495039580693624}
+  m_Layer: 0
+  m_Name: HexTerrain_LargeRock_2_LOD0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
   m_IsActive: 1
---- !u!4 &1578240206748051367
+--- !u!4 &616343525662492435
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4295325554225063042}
+  m_GameObject: {fileID: 8091854414132159118}
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0, y: 1.7763567e-16, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1363424775327555375}
+  m_Father: {fileID: 4017748261930677842}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &784042451623651266
+--- !u!33 &4948865054011480168
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4295325554225063042}
-  m_Mesh: {fileID: -2965311880861747545, guid: 4d95ce37caf781f41bf77ba1f8c62f06, type: 3}
---- !u!23 &4700699843465913340
+  m_GameObject: {fileID: 8091854414132159118}
+  m_Mesh: {fileID: -7328974372584313855, guid: 8f651b1730b546640bf24280699a5d93, type: 3}
+--- !u!23 &177495039580693624
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4295325554225063042}
+  m_GameObject: {fileID: 8091854414132159118}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -311,7 +294,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8148c5f229ccb874ca4b908e956b5578, type: 2}
+  - {fileID: 2100000, guid: f605c5a439adc6349b54c68491dfb8de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -333,7 +316,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4740085327766175283
+--- !u!1 &8159237590168412576
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -341,46 +324,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7998110973365505274}
-  - component: {fileID: 4936260716101948874}
-  - component: {fileID: 3072466202983316569}
-  m_Layer: 8
-  m_Name: HexBoard_StoneVar2_LOD1
+  - component: {fileID: 6575795716004048092}
+  - component: {fileID: 8300870326543481347}
+  - component: {fileID: 4181912564358699276}
+  m_Layer: 0
+  m_Name: HexTerrain_LargeRock_2_LOD1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
   m_IsActive: 1
---- !u!4 &7998110973365505274
+--- !u!4 &6575795716004048092
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4740085327766175283}
+  m_GameObject: {fileID: 8159237590168412576}
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0, y: 1.7763567e-16, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1363424775327555375}
+  m_Father: {fileID: 4017748261930677842}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4936260716101948874
+--- !u!33 &8300870326543481347
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4740085327766175283}
-  m_Mesh: {fileID: -771319956480334517, guid: 4d95ce37caf781f41bf77ba1f8c62f06, type: 3}
---- !u!23 &3072466202983316569
+  m_GameObject: {fileID: 8159237590168412576}
+  m_Mesh: {fileID: 1846035846756402480, guid: 8f651b1730b546640bf24280699a5d93, type: 3}
+--- !u!23 &4181912564358699276
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4740085327766175283}
+  m_GameObject: {fileID: 8159237590168412576}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -394,7 +377,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8148c5f229ccb874ca4b908e956b5578, type: 2}
+  - {fileID: 2100000, guid: f605c5a439adc6349b54c68491dfb8de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

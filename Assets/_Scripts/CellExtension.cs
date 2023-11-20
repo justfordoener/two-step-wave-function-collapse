@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace TGS
-{    public enum CELL_SIDES_POINTY_TOP
+{    public enum CELL_SIDE_POINTY_TOP
     {
         UP_LEFT,
         UP_RIGHT,
