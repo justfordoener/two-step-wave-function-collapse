@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8666191178683943532}
   - component: {fileID: 8951935050169699722}
   m_Layer: 8
-  m_Name: Forest_02
+  m_Name: T_Forest_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
+  m_IndirectSpecularColor: {r: 0.44658792, g: 0.49642283, b: 0.5748252, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -123,16 +123,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &678022810 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2251297130727173302, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-  m_PrefabInstance: {fileID: 716251717}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &683913751 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5853278844197377828, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-  m_PrefabInstance: {fileID: 716251717}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,80 +209,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 705507993}
+  serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
---- !u!1001 &716251717
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1324114316427611449, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_Name
-      value: ForestBiome
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_RootOrder
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 1.9485573
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.0000019073486
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 14.624997
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6699249001918957064, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
---- !u!1 &885079006 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8908636420774864262, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-  m_PrefabInstance: {fileID: 716251717}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -377,24 +301,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1179808306 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3870341260492563710, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-  m_PrefabInstance: {fileID: 716251717}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &2050900638 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2608818470035264425, guid: 4a00aacacafd4d041b71dc1c34178774, type: 3}
-  m_PrefabInstance: {fileID: 716251717}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1491871166055439895
 GameObject:
   m_ObjectHideFlags: 0
@@ -507,11 +421,11 @@ MonoBehaviour:
   - {fileID: 884258660595716319, guid: c71d09d66f0206640adfd433c650993f, type: 3}
   - {fileID: 884258660595716319, guid: 03ee1ceb992a777429836bfc0ba674d6, type: 3}
   inputMap:
-  - {fileID: 2050900638}
-  - {fileID: 1179808306}
-  - {fileID: 678022810}
-  - {fileID: 885079006}
-  - {fileID: 683913751}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!114 &7170080813476647940
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -528,6 +442,56 @@ MonoBehaviour:
   _isDirty: 0
   mouseIsOver: 0
   newInHierarchy: 0
+  _numCells: 2500
+  _showCells: 1
+  _cellSize: {x: 2.624057, y: 2.2649999}
+  _cellBorderColor: {r: 0.48659173, g: 0.49043074, b: 0.5294118, a: 1}
+  _cellCustomBorderThickness: 0
+  _cellBorderThickness: 1
+  _cellFillPadding: 0
+  _cellHighlightUseCellColor: 0
+  _cellHighlightColor: {r: 0, g: 0, b: 1, a: 0.7}
+  _cellHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
+  _cellHighlightBorderSize: 0
+  _cellHighlightBorderColor: {r: 1, g: 1, b: 1, a: 1}
+  _cellHighlightNonVisible: 1
+  _cellsFlat: 0
+  _gridFlatMask: {fileID: 0}
+  _cellsMaxSlope: 1
+  _cellsMaxHeightDifference: 0
+  _cellsMinimumAltitude: 0
+  _cellsMinimumAltitudeClampVertices: 0
+  _cellsMaximumAltitude: 0
+  _cellsMaximumAltitudeClampVertices: 0
+  _voronoiSerializationData: 
+  _pathFindingHeuristicFormula: 5
+  _pathFindingMaxSteps: 2000
+  _pathFindingMaxCost: 2000
+  _pathFindingUseDiagonals: 1
+  _pathFindingHeavyDiagonalsCost: 1.4
+  _pathFindingIncludeInvisibleCells: 1
+  _enableRectangleSelection: 0
+  territoriesTexture: {fileID: 0}
+  territoriesTextureNeutralColor: {r: 0, g: 0, b: 0, a: 0}
+  _territoriesHideNeutralCells: 0
+  _numTerritories: 0
+  _territoriesMaxIterations: 0
+  _territoriesAsymmetry: 0
+  _territoriesOrganic: 0
+  _showTerritories: 1
+  _showTerritoriesInteriorBorders: 0
+  _colorizeTerritories: 0
+  _colorizedTerritoriesAlpha: 0.71
+  _territoryHighlightColor: {r: 1, g: 0, b: 0, a: 0.7}
+  _territoryHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
+  _territoryFrontierColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  _territoryFrontiersThickness: 1
+  _territoryInteriorBorderThickness: 3
+  _territoryInteriorBorderPadding: -0.6
+  _territoryDisputedFrontierColor: {r: 0, g: 1, b: 0, a: 1}
+  _showTerritoriesOuterBorder: 1
+  _allowTerritoriesInsideTerritories: 0
+  _territoriesIgnoreHiddenCells: 0
   _terrain: {fileID: 0}
   _terrainObject: {fileID: 0}
   _multiTerrain: 0
@@ -629,56 +593,6 @@ MonoBehaviour:
   _circularFadeFallOff: 50
   _enableGridEditor: 0
   cameraMain: {fileID: 963194227}
-  _numCells: 2500
-  _showCells: 1
-  _cellSize: {x: 2.624057, y: 2.2649999}
-  _cellBorderColor: {r: 0.48659173, g: 0.49043074, b: 0.5294118, a: 1}
-  _cellCustomBorderThickness: 0
-  _cellBorderThickness: 1
-  _cellFillPadding: 0
-  _cellHighlightUseCellColor: 0
-  _cellHighlightColor: {r: 0, g: 0, b: 1, a: 0.7}
-  _cellHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
-  _cellHighlightBorderSize: 0
-  _cellHighlightBorderColor: {r: 1, g: 1, b: 1, a: 1}
-  _cellHighlightNonVisible: 1
-  _cellsFlat: 0
-  _gridFlatMask: {fileID: 0}
-  _cellsMaxSlope: 1
-  _cellsMaxHeightDifference: 0
-  _cellsMinimumAltitude: 0
-  _cellsMinimumAltitudeClampVertices: 0
-  _cellsMaximumAltitude: 0
-  _cellsMaximumAltitudeClampVertices: 0
-  _voronoiSerializationData: 
-  _pathFindingHeuristicFormula: 5
-  _pathFindingMaxSteps: 2000
-  _pathFindingMaxCost: 2000
-  _pathFindingUseDiagonals: 1
-  _pathFindingHeavyDiagonalsCost: 1.4
-  _pathFindingIncludeInvisibleCells: 1
-  _enableRectangleSelection: 0
-  territoriesTexture: {fileID: 0}
-  territoriesTextureNeutralColor: {r: 0, g: 0, b: 0, a: 0}
-  _territoriesHideNeutralCells: 0
-  _numTerritories: 0
-  _territoriesMaxIterations: 0
-  _territoriesAsymmetry: 0
-  _territoriesOrganic: 0
-  _showTerritories: 1
-  _showTerritoriesInteriorBorders: 0
-  _colorizeTerritories: 0
-  _colorizedTerritoriesAlpha: 0.71
-  _territoryHighlightColor: {r: 1, g: 0, b: 0, a: 0.7}
-  _territoryHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
-  _territoryFrontierColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
-  _territoryFrontiersThickness: 1
-  _territoryInteriorBorderThickness: 3
-  _territoryInteriorBorderPadding: -0.6
-  _territoryDisputedFrontierColor: {r: 0, g: 1, b: 0, a: 1}
-  _showTerritoriesOuterBorder: 1
-  _allowTerritoriesInsideTerritories: 0
-  _territoriesIgnoreHiddenCells: 0
 --- !u!4 &8172486040123552942
 Transform:
   m_ObjectHideFlags: 0
@@ -686,13 +600,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1491871166055439895}
+  serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!114 &8620491175058337442
 MonoBehaviour:
@@ -708,3 +622,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tgs: {fileID: 7170080813476647940}
   gridSnapLayerName: SnapHexGrid
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 963194228}
+  - {fileID: 705507995}
+  - {fileID: 8172486040123552942}

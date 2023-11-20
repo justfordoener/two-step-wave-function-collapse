@@ -14,7 +14,7 @@ namespace TGS
         LEFT
     }
 
-    public partial class Cell : MonoBehaviour
+    public partial class Cell : AdminEntity
     {
         byte data;
     }
