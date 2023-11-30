@@ -16,6 +16,6 @@ namespace TGS
 
     public partial class Cell : AdminEntity
     {
-        byte data;
+        public int tileID;
     }
 }

@@ -8,6 +8,8 @@ using TGS;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.VisualScripting;
+using UnityEngine.Assertions;
+using System.Runtime.CompilerServices;
 
 public class WFCGenerator : MonoBehaviour
 {
@@ -17,15 +19,18 @@ public class WFCGenerator : MonoBehaviour
     GameObject[] tiles = null;
 
     [SerializeField]
-    List<GameObject> inputMap = null;
+    List<int> inputMap = null;
+
+    [SerializeField]
+    int patternRadius = 1;
 
     bool finishedRendering = false;
     bool finishedGenerating = false;
     bool generatorIsStuck = false;
 
     bool[][] waveMatrix;
-    List<byte[]> patterns;
-    List<string> tileIDs;
+    List<List<int>> patterns;
+    List<int> tileIDs;
     List<bool[,]> adjacencyMatrices;
 
     // Start is called before the first frame update
@@ -51,78 +56,102 @@ public class WFCGenerator : MonoBehaviour
 
     private void Init()
     {
-        tileIDs = new List<string>();
+        tileIDs = new List<int>();
         adjacencyMatrices = new List<bool[,]>();
+        patterns = new List<List<int>>();
     }
 
     private void Analzye()
     {
         GameObject[] sceneObjects = SceneManager.GetActiveScene().GetRootGameObjects();
-        // detect input map and fill gameObjects into inputMap[]
         if (sceneObjects == null || sceneObjects.Length == 0)
         {
             Debug.LogError("no objects in biomes scene");
             return;
         }
+
+        // link tileIDs of input map to cellIDs of grid
         foreach (var gameObject in sceneObjects) {
             if (gameObject.layer == 8)  // number of hexgridsnap layer, which only tiles have
             {
-                string ID = GetTileID(gameObject);
-                Debug.Log(gameObject.name);
+                int ID = GetTileID(gameObject);
+                tgs.CellGetAtPosition(gameObject.transform.position, true).tileID = ID;
                 if (!tileIDs.Contains(ID))
                 {
                     tileIDs.Add(ID);
                 }
-                inputMap.Add(gameObject);
+                inputMap.Add(tgs.CellGetIndex(tgs.CellGetAtPosition(gameObject.transform.position, true)));
                 Destroy(gameObject);
             }
         }
 
         // fill pattern list
-        patterns = new List<byte[]>();
         if (inputMap == null || inputMap.Count == 0)
         {
             Debug.LogError("we're missing an input!");
             return;
         }
-        foreach (var tile in inputMap) {
-            byte[] pattern = new byte[Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length];
-            List<Cell> neigbours = tgs.CellGetNeighbours(tgs.CellGetAtPosition(tile.transform.position, true));
-            for (int i = 0; i < neigbours.Count; i++)
+        foreach (var cell in inputMap)
+        {
+            List<int> pattern = new List<int>();
+            foreach (var neighbor in tgs.CellGetNeighboursWithinRange(cell, 1, patternRadius))
             {
-                pattern[i] = (byte)neigbours[i].index;
+                pattern.Add(tgs.cells[neighbor].tileID);
             }
             patterns.Add(pattern);
         }
 
+
         Debug.Log(patterns[12][0]);
         Debug.Log(tileIDs[0]);
 
+        CalculateAdjacencyMatrices();
 
-
-        // calculate adjacency matrix from these patterns
-        // TODO: track unique tile IDs (oben) to determine the dimension of the matrices.
-        int n = tileIDs.Count;
-        if (n > 100) {
-            Debug.LogError("too many tile IDs");
-        }
-        for (int i = 0; i < Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length; i++)
-        {
-            var matrix = new bool[n, n];
-            for (int j = 0; j < n; j++)
-            {
-                for (int k = 0; k < n; k++)
-                {
-                    matrix[j, k] = true; //TODO
-                }
-            }
-            // calculate half of the matrix and mirror it
-        }
+        Debug.Log(adjacencyMatrices[0]);
     }
 
-    private string GetTileID(GameObject gameObject)
+    // calculate adjacency matrix from these patterns
+    // TODO: track unique tile IDs (oben) to determine the dimension of the matrices.
+    private void CalculateAdjacencyMatrices()
     {
-        return gameObject.name.Split('_')[1].Split(' ')[0];
+        int n = tileIDs.Count;
+        for (int cellSide = 0; cellSide < Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length; cellSide++)
+        {
+            var matrix = new bool[n, n];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < n; j++)
+                {
+                    matrix[i, j] = true; //TODO: check if tile i is adjacent to tile j on this side
+                }
+            }
+            adjacencyMatrices.Add(matrix);
+        }
+
+    }
+
+    private bool[,] MirrorMatrix(bool[,] matrix)
+    {
+        int n = tileIDs.Count;
+        for (int i = n-1; i > 0; i--)
+        {
+            for (int j = n-1; j > i; j--)
+            {
+                matrix[i, j] = matrix[j, i];
+            }
+        }
+        return matrix;
+    }
+
+    private int GetTileID(GameObject gameObject)
+    {
+        try
+        {
+            return int.Parse(gameObject.name.Split('_')[1].Split(' ')[0]);
+        } catch {
+            Debug.Log("Error! Prefab naming convention is broken!" + gameObject.name);
+            return 0;
+        }
     }
     private void Observe()
     {
