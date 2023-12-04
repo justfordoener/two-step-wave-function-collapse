@@ -11,6 +11,13 @@ using Unity.VisualScripting;
 using UnityEngine.Assertions;
 using System.Runtime.CompilerServices;
 using System.Linq;
+using System.Drawing;
+
+public struct PatternCell
+{
+    public int cellID;
+    public int tileID;
+}
 
 public class WFCGenerator : MonoBehaviour
 {
@@ -20,17 +27,18 @@ public class WFCGenerator : MonoBehaviour
     GameObject[] tiles = null;
     [SerializeField]
     int patternRadius = 1;
-
-    bool finishedRendering = false;
-    bool finishedGenerating = false;
-    bool generatorIsStuck = false;
+    [SerializeField]
+    int repeats = 100;
+    int patternSize = 7;
 
     bool[][] waveMatrix;
-    List<List<(int, int)>> patterns;
-    List<int> uniqueTileIDs;
+    List<PatternCell[]> patternList;
+    List<int> uniqueTileList;
     bool[][][] adjacencyMatrices;
-    List<int> inputMap;
+    List<int> inputCellList;
     List<int> uncollapsedNeighbors;
+
+    int currentCell;
 
     // Start is called before the first frame update
     void Start()
@@ -46,8 +54,8 @@ public class WFCGenerator : MonoBehaviour
     {
         Init();
         Analyze();
-        // while (!finishedGenerating || !generatorIsStuck) //TODO count all cells instead
-        for (int i = 0; i < 300; i++) 
+        //TODO iterate over all cells instead
+        for (int i = 0; i < repeats; i++) 
         {
             Observe();
             Propagate();
@@ -57,146 +65,254 @@ public class WFCGenerator : MonoBehaviour
 
     private void Init()
     {
-        uniqueTileIDs = new List<int>();
-        patterns = new List<List<(int, int)>>();
-        inputMap = new List<int>();
+        uniqueTileList = new List<int>();
+        patternList = new List<PatternCell[]>();
+        inputCellList = new List<int>();
         uncollapsedNeighbors = new List<int>();
         waveMatrix = new bool[tgs.cells.Count][];
     }
 
     private void Analyze()
     {
-        GameObject terrain = null;
-        foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
-        {
-            if (go.layer == 7)
-            {
-                terrain = go;
-            }
-        }
-        if (terrain == null)
-        {
-            Debug.LogError("no terrain gameobject in biomes scene");
-            return;
-        }
+        LinkTilesToGrid(ReadInput());
 
-        // link tileIDs of input map to cellIDs of grid
+        CreatePatterns();
+
+        InitUncollapsedNeighbors();
+
+        CalculateAdjacencyMatrices();
+    }
+
+    private void LinkTilesToGrid(GameObject terrain)
+    {
+        if (terrain == null) return;
         for (int child = 0; child < terrain.transform.childCount; child++)
         {
             Transform tile = terrain.transform.GetChild(child);
-            int ID = GetTileID(tile.gameObject);
-
-            tgs.CellGetAtPosition(tile.position, true).tileID = ID;
-            if (!uniqueTileIDs.Contains(ID))
+            int tileID = GetTileID(tile.gameObject);
+            if (tileID == -1) continue;
+            int cellID = tgs.CellGetIndex(tgs.CellGetAtPosition(tile.position, true));
+            if (!uniqueTileList.Contains(tileID))
             {
-                uniqueTileIDs.Add(ID);
+                uniqueTileList.Add(tileID);
             }
-            inputMap.Add(tgs.CellGetIndex(tgs.CellGetAtPosition(tile.position, true)));
+            inputCellList.Add(cellID);
+            tgs.cells[cellID].tileID = tileID;
+
             Destroy(tile.gameObject);
         }
 
-        // fill pattern list
-        if (inputMap == null || inputMap.Count == 0)
+        if (inputCellList == null || inputCellList.Count == 0)
         {
             Debug.LogError("we're missing an input!");
             return;
         }
-        foreach (var cellID in inputMap)
-        {
-            List<(int, int)> pattern = new List<(int, int)>();
-            pattern.Add((cellID, tgs.cells[cellID].tileID));
-            foreach (var cellIDNeighbor in tgs.CellGetNeighboursWithinRange(cellID, 1, patternRadius))
-            {
-                if ((tgs.cells[cellIDNeighbor].tileID == 0) && !uncollapsedNeighbors.Contains(cellIDNeighbor))
-                {
-                    uncollapsedNeighbors.Add(cellIDNeighbor);
-                    Debug.Log("added uncollapsed Neighbor");
-                }
-
-                pattern.Add((cellIDNeighbor, tgs.cells[cellIDNeighbor].tileID)); // (cellID, tileID)
-            }
-            patterns.Add(pattern);
-        }
-        CalculateAdjacencyMatrices();
-
-
     }
 
-    // calculate adjacency matrix from these patterns
+    private GameObject ReadInput()
+    {
+        foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            if (go.layer == 7)
+            {
+                return go;
+            }
+        }
+        Debug.LogError("no terrain gameobject in biomes scene");
+        return null;
+    }
+
+    private void CreatePatterns()
+    {
+        // go through all cells of inputMap
+        // make new pattern
+        // add the tile of each neighbor cell to the pattern
+        // if one neighbor cell has no tile in it, throw pattern away (border cells)
+        // else add pattern with tileIDs to the patternlist
+
+        foreach (var cell in inputCellList)
+        {
+            bool discard = false;
+            PatternCell[] pattern = new PatternCell[patternSize];
+            pattern[0].cellID = cell;
+            pattern[1].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopLeft);
+            pattern[2].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopRight);
+            pattern[3].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.BottomRight);
+            pattern[4].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.BottomLeft);
+            pattern[5].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.Left);
+            pattern[6].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.Right);
+
+            for (int i = 0; i < patternSize; i++)
+            {
+                if (tgs.cells[pattern[i].cellID].tileID <= 0)
+                {
+                    // discard pattern
+                    discard = true;
+
+                    if (!uncollapsedNeighbors.Contains(pattern[i].cellID))
+                    {
+                        uncollapsedNeighbors.Add(pattern[i].cellID);
+                    }
+                }
+                pattern[i].tileID = tgs.cells[pattern[i].cellID].tileID;
+            }
+
+            if (!discard)
+            {
+                patternList.Add(pattern);
+            }
+        }
+    }
+
+    private void InitUncollapsedNeighbors()
+    {
+        foreach (var neighbor in uncollapsedNeighbors)
+        {
+            tgs.cells[neighbor].possiblePatterns = patternList;
+        }
+    }
     private void CalculateAdjacencyMatrices()
     {
-        int n = uniqueTileIDs.Count;
+        int n = uniqueTileList.Count;
         adjacencyMatrices = CreateJaggedArray<bool[][][]>(6, n, n);
-        for (int cellSide = 0; cellSide < 6; cellSide++)
+        for (int i = 0; i < n; i++)
         {
-            for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
             {
-                for (int j = 0; j < n; j++)
-                {
-                    adjacencyMatrices[cellSide][i][j] = CheckAdjacency(uniqueTileIDs[i], uniqueTileIDs[j], cellSide); //TODO: check if tile i has neighbor j on this cellSide
-                }
+                adjacencyMatrices[0][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.TopLeft);
+                adjacencyMatrices[1][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.TopRight);
+                adjacencyMatrices[2][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.BottomRight);
+                adjacencyMatrices[3][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.BottomLeft);
+                adjacencyMatrices[4][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.Left);
+                adjacencyMatrices[5][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.Right);
             }
         }
 
     }
 
-    private bool CheckAdjacency(int tileID, int neighborTileID, int cellSide)
+    // is there any pattern, where neighborTile is on cellSide of centerTile?
+    private bool CheckAdjacency(int centerTile, int neighborTile, CELL_SIDE cellSide)
     {
-        int side = 0;
-        for (int i = 0; i < patterns.Count; i++)
+        for (int i = 0; i < patternList.Count; i++)
         {
-            int patternCellID = patterns[i][0].Item1;
-            int patternTileID = patterns[i][0].Item2;
+            int patternCell = patternList[i][0].cellID;
+            int patternTile = patternList[i][0].tileID;
 
-            if (cellSide == 1)
+            // check all patterns that have centerTile in their center
+            if (patternTile == centerTile)
             {
-                side = 6;
-            } else if (cellSide == 4)
-            {
-                side = 7;
-            } else
-            {
-                side = cellSide;
-            }
-
-            if ((patternTileID == tileID)
-             && (tgs.cells[tgs.CellGetNeighbour(patternCellID, (CELL_SIDE) side)].tileID == neighborTileID))
-            //TODO for range > 1: check other neighbors
-            {
-                return true;
+                int neighborCell = tgs.CellGetNeighbour(patternCell, cellSide);
+                // is this patterns neighborTile on cellSide the requested neighborTile?
+                if (neighborCell <= 0) continue;   // this pattern has no neighbor on this side. try the next pattern!
+                if (tgs.cells[neighborCell].tileID == neighborTile)
+                {
+                    return true;
+                }
             }
         }
         return false;
     }
 
-    private int GetTileID(GameObject gameObject)
-    {
-        try
-        {
-            return int.Parse(gameObject.name.Split('_')[1].Split(' ')[0]);
-        } catch {
-            Debug.Log("Error! Prefab naming convention is broken!" + gameObject.name);
-            return 0;
-        }
-    }
     private void Observe()
     {
-        int cellID = ChooseCell();
-        if (cellID == -1)
-        {
+        Choose();
 
-            return;
+        Collapse();
+    }
+
+    private void Propagate()
+    {
+        UpdateUncollapsedNeighbors();
+        // TODO: update wave matrix instead of updating only neighboring cells
+    }
+
+    private void Choose()
+    {
+        // TODO: find most constrained cell, instead of first uncollapsed cell
+        if (uncollapsedNeighbors.Count == 0)
+        {
+            currentCell = -1;
         }
-        CollapseCell(cellID);
+        int cell = uncollapsedNeighbors[0];
+        uncollapsedNeighbors.RemoveAt(0);
+        currentCell = cell;
+    }
 
-        foreach (var cell in tgs.CellGetNeighboursWithinRange(cellID, 1, patternRadius))
+    private void Collapse()
+    {
+        if (currentCell == -1)
         {
-            if (tgs.cells[cell].tileID <= 0)
+            Debug.Log("no uncollapsed Cells left");
+        }
+
+        // determine possible patterns for this cell
+        // choose one of them randomly
+        int index = UnityEngine.Random.Range(0, tgs.cells[currentCell].possiblePatterns.Count);
+        if (index < 0 || index >= tgs.cells[currentCell].possiblePatterns.Count) return;
+        tgs.cells[currentCell].tileID = tgs.cells[currentCell].possiblePatterns[index][0].tileID;
+    }
+
+    private void UpdateUncollapsedNeighbors()
+    {
+        // add new neighbor cells to the list
+        foreach (var cell in tgs.CellGetNeighboursWithinRange(currentCell, 1, patternRadius))
+        {
+            if (tgs.cells[cell].tileID <= 0 && !uncollapsedNeighbors.Contains(cell))
             {
-                tgs.cells[cell].tileID = 0;
                 uncollapsedNeighbors.Add(cell);
+                tgs.cells[cell].possiblePatterns = patternList;
             }
         }
+
+        // update possiblePatterns for each cell
+        // check each possible pattern for each cell if its valid
+        // remove all invalid patterns of a cell
+        foreach (var cell in uncollapsedNeighbors)
+        {
+            List<PatternCell[]> toRemove = new List<PatternCell[]>();
+            if (cell < 0) continue;
+            foreach (var pattern in tgs.cells[cell].possiblePatterns) 
+            {
+                if (!IsPatternValid(cell, pattern))
+                {
+                    toRemove.Add(pattern);
+                    Debug.Log("HI");
+                }
+            }
+            foreach (var pattern in toRemove)
+            {
+                tgs.cells[cell].possiblePatterns.Remove(pattern);
+            }
+        }
+    }
+
+    private bool IsPatternValid(int cell, PatternCell[] pattern)
+    {
+        // a patterns is valid on this location, if all surrounding cells are either empty or match the tile of
+        // the pattern on this side
+        if (tgs.cells[cell].tileID != pattern[0].tileID) return false;
+
+        int side = 0;
+        for (int i = 1; i < pattern.Length; i++)
+        {
+            if (i == 1 || i == 4)
+            {
+                side++;
+            }
+
+            if (tgs.CellGetNeighbour(cell, (CELL_SIDE)side) <= 0)
+            {
+                continue;
+            }
+
+            if (tgs.cells[tgs.CellGetNeighbour(cell, (CELL_SIDE)side)].tileID != pattern[i].tileID)
+            {
+                return false;
+            }
+
+            side++;
+        }
+        return true;
     }
 
     private int ChooseCell()
@@ -215,11 +331,10 @@ public class WFCGenerator : MonoBehaviour
     {
         for (int cellSide = 0; cellSide < 6; cellSide++)
         {
-            int neighborTileID = uniqueTileIDs.IndexOf(tgs.cells[tgs.CellGetNeighbour(cellID, (CELL_SIDE)cellSide)].tileID);
-            foreach (var possibleTile in uniqueTileIDs)
+            int neighborTileID = uniqueTileList.IndexOf(tgs.cells[tgs.CellGetNeighbour(cellID, (CELL_SIDE)cellSide)].tileID);
+            foreach (var possibleTile in uniqueTileList)
             {
-                int possibleTileID = uniqueTileIDs.IndexOf(possibleTile);
-                Debug.Log("cellSide: " + cellSide + "  i: "+ possibleTileID + "  j: " + neighborTileID);
+                int possibleTileID = uniqueTileList.IndexOf(possibleTile);
                 if (possibleTileID == -1 || neighborTileID == -1)
                 {
                     continue;
@@ -229,15 +344,58 @@ public class WFCGenerator : MonoBehaviour
                     tgs.cells[cellID].tileID = possibleTile;
                 }
             }
-            Debug.Log(cellSide);
         }
         return;
     }
 
-    private void Propagate()
+    private void Collapse(int cellID)
     {
+        bool dieIsses = true;
+        int neighborTileIndex = 0;
+        int side = 0;
 
-        // update wave matrx
+        for (int possibleTileIndex = 0; possibleTileIndex < uniqueTileList.Count; possibleTileIndex++)
+        {
+            dieIsses = false;
+            for (int cellSide = 0; cellSide < 6; cellSide++)
+            {
+                int neighbor = tgs.CellGetNeighbour(cellID, (CELL_SIDE)side);
+                if (neighbor < 0) continue;
+                neighborTileIndex = uniqueTileList.IndexOf(tgs.cells[neighbor].tileID);
+
+                if (cellSide == 1)
+                {
+                    side = 6;
+                }
+                else if (cellSide == 4)
+                {
+                    side = 7;
+                }
+                else
+                {
+                    side = cellSide;
+                }
+                if (possibleTileIndex == -1 || neighborTileIndex == -1)
+                {
+                    continue;
+                }
+
+                if (adjacencyMatrices[cellSide][neighborTileIndex][possibleTileIndex])   // check if possible tileID has that neighbor
+                {
+                    dieIsses = true;
+                } else
+                {
+                    dieIsses = false;
+                }
+            }
+
+            if (dieIsses)
+            {
+                tgs.cells[cellID].tileID = uniqueTileList[possibleTileIndex];
+                return;
+            }
+        }
+        return;
     }
 
 
@@ -251,8 +409,6 @@ public class WFCGenerator : MonoBehaviour
                 Instantiate(tiles[cell.tileID], tgs.CellGetPosition(cell, true), Quaternion.identity);
             }
         }
-        
-        finishedRendering = true;
     }
 
     static T CreateJaggedArray<T>(params int[] lengths)
@@ -275,5 +431,18 @@ public class WFCGenerator : MonoBehaviour
         }
 
         return array;
+    }
+    
+    private int GetTileID(GameObject gameObject)
+    {
+        try
+        {
+            return int.Parse(gameObject.name.Split('_')[1].Split(' ')[0]);
+        }
+        catch
+        {
+            Debug.Log("Error! Prefab naming convention is broken!" + gameObject.name);
+            return -1;
+        }
     }
 }
