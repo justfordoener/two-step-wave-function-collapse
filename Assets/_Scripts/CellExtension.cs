@@ -6,16 +6,16 @@ using UnityEngine.Rendering;
 namespace TGS
 {    public enum CELL_SIDE_POINTY_TOP
     {
-        UP_LEFT,
-        UP_RIGHT,
-        DOWN_LEFT,
-        DOWN_RIGHT,
-        RIGHT,
-        LEFT
+        TopLeft = 0,
+        TopRight = 2,
+        BottomRight = 3,
+        BottomLeft = 5,
+        Left = 6,
+        Right = 7
     }
 
     public partial class Cell : AdminEntity
     {
-        public int tileID;
+        public int tileID = 0;
     }
 }

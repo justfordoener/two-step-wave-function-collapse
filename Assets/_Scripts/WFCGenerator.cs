@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 using Unity.VisualScripting;
 using UnityEngine.Assertions;
 using System.Runtime.CompilerServices;
+using System.Linq;
 
 public class WFCGenerator : MonoBehaviour
 {
@@ -17,10 +18,6 @@ public class WFCGenerator : MonoBehaviour
 
     [SerializeField]
     GameObject[] tiles = null;
-
-    [SerializeField]
-    List<int> inputMap = null;
-
     [SerializeField]
     int patternRadius = 1;
 
@@ -29,9 +26,11 @@ public class WFCGenerator : MonoBehaviour
     bool generatorIsStuck = false;
 
     bool[][] waveMatrix;
-    List<List<int>> patterns;
-    List<int> tileIDs;
-    List<bool[,]> adjacencyMatrices;
+    List<List<(int, int)>> patterns;
+    List<int> uniqueTileIDs;
+    bool[][][] adjacencyMatrices;
+    List<int> inputMap;
+    List<int> uncollapsedNeighbors;
 
     // Start is called before the first frame update
     void Start()
@@ -39,50 +38,61 @@ public class WFCGenerator : MonoBehaviour
         // Get a reference to Terrain Grid System's API
         tgs = TerrainGridSystem.instance;
         Generate();
+        DisplayCells();
     }
 
 
     void Generate()
     {
         Init();
-        Analzye();
-        return;
-        while (!finishedGenerating || !generatorIsStuck) //TODO count all cells instead
+        Analyze();
+        // while (!finishedGenerating || !generatorIsStuck) //TODO count all cells instead
+        for (int i = 0; i < 300; i++) 
         {
             Observe();
             Propagate();
         }
+        return;
     }
 
     private void Init()
     {
-        tileIDs = new List<int>();
-        adjacencyMatrices = new List<bool[,]>();
-        patterns = new List<List<int>>();
+        uniqueTileIDs = new List<int>();
+        patterns = new List<List<(int, int)>>();
+        inputMap = new List<int>();
+        uncollapsedNeighbors = new List<int>();
+        waveMatrix = new bool[tgs.cells.Count][];
     }
 
-    private void Analzye()
+    private void Analyze()
     {
-        GameObject[] sceneObjects = SceneManager.GetActiveScene().GetRootGameObjects();
-        if (sceneObjects == null || sceneObjects.Length == 0)
+        GameObject terrain = null;
+        foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            Debug.LogError("no objects in biomes scene");
+            if (go.layer == 7)
+            {
+                terrain = go;
+            }
+        }
+        if (terrain == null)
+        {
+            Debug.LogError("no terrain gameobject in biomes scene");
             return;
         }
 
         // link tileIDs of input map to cellIDs of grid
-        foreach (var gameObject in sceneObjects) {
-            if (gameObject.layer == 8)  // number of hexgridsnap layer, which only tiles have
+        for (int child = 0; child < terrain.transform.childCount; child++)
+        {
+            Transform tile = terrain.transform.GetChild(child);
+            int ID = GetTileID(tile.gameObject);
+
+            tgs.CellGetAtPosition(tile.position, true).tileID = ID;
+            if (!uniqueTileIDs.Contains(ID))
             {
-                int ID = GetTileID(gameObject);
-                tgs.CellGetAtPosition(gameObject.transform.position, true).tileID = ID;
-                if (!tileIDs.Contains(ID))
-                {
-                    tileIDs.Add(ID);
-                }
-                inputMap.Add(tgs.CellGetIndex(tgs.CellGetAtPosition(gameObject.transform.position, true)));
-                Destroy(gameObject);
+                uniqueTileIDs.Add(ID);
             }
+            inputMap.Add(tgs.CellGetIndex(tgs.CellGetAtPosition(tile.position, true)));
+            Destroy(tile.gameObject);
         }
 
         // fill pattern list
@@ -91,56 +101,72 @@ public class WFCGenerator : MonoBehaviour
             Debug.LogError("we're missing an input!");
             return;
         }
-        foreach (var cell in inputMap)
+        foreach (var cellID in inputMap)
         {
-            List<int> pattern = new List<int>();
-            foreach (var neighbor in tgs.CellGetNeighboursWithinRange(cell, 1, patternRadius))
+            List<(int, int)> pattern = new List<(int, int)>();
+            pattern.Add((cellID, tgs.cells[cellID].tileID));
+            foreach (var cellIDNeighbor in tgs.CellGetNeighboursWithinRange(cellID, 1, patternRadius))
             {
-                pattern.Add(tgs.cells[neighbor].tileID);
+                if ((tgs.cells[cellIDNeighbor].tileID == 0) && !uncollapsedNeighbors.Contains(cellIDNeighbor))
+                {
+                    uncollapsedNeighbors.Add(cellIDNeighbor);
+                    Debug.Log("added uncollapsed Neighbor");
+                }
+
+                pattern.Add((cellIDNeighbor, tgs.cells[cellIDNeighbor].tileID)); // (cellID, tileID)
             }
             patterns.Add(pattern);
         }
-
-
-        Debug.Log(patterns[12][0]);
-        Debug.Log(tileIDs[0]);
-
         CalculateAdjacencyMatrices();
 
-        Debug.Log(adjacencyMatrices[0]);
+
     }
 
     // calculate adjacency matrix from these patterns
-    // TODO: track unique tile IDs (oben) to determine the dimension of the matrices.
     private void CalculateAdjacencyMatrices()
     {
-        int n = tileIDs.Count;
-        for (int cellSide = 0; cellSide < Enum.GetNames(typeof(CELL_SIDE_POINTY_TOP)).Length; cellSide++)
+        int n = uniqueTileIDs.Count;
+        adjacencyMatrices = CreateJaggedArray<bool[][][]>(6, n, n);
+        for (int cellSide = 0; cellSide < 6; cellSide++)
         {
-            var matrix = new bool[n, n];
             for (int i = 0; i < n; i++)
             {
                 for (int j = 0; j < n; j++)
                 {
-                    matrix[i, j] = true; //TODO: check if tile i is adjacent to tile j on this side
+                    adjacencyMatrices[cellSide][i][j] = CheckAdjacency(uniqueTileIDs[i], uniqueTileIDs[j], cellSide); //TODO: check if tile i has neighbor j on this cellSide
                 }
             }
-            adjacencyMatrices.Add(matrix);
         }
 
     }
 
-    private bool[,] MirrorMatrix(bool[,] matrix)
+    private bool CheckAdjacency(int tileID, int neighborTileID, int cellSide)
     {
-        int n = tileIDs.Count;
-        for (int i = n-1; i > 0; i--)
+        int side = 0;
+        for (int i = 0; i < patterns.Count; i++)
         {
-            for (int j = n-1; j > i; j--)
+            int patternCellID = patterns[i][0].Item1;
+            int patternTileID = patterns[i][0].Item2;
+
+            if (cellSide == 1)
             {
-                matrix[i, j] = matrix[j, i];
+                side = 6;
+            } else if (cellSide == 4)
+            {
+                side = 7;
+            } else
+            {
+                side = cellSide;
+            }
+
+            if ((patternTileID == tileID)
+             && (tgs.cells[tgs.CellGetNeighbour(patternCellID, (CELL_SIDE) side)].tileID == neighborTileID))
+            //TODO for range > 1: check other neighbors
+            {
+                return true;
             }
         }
-        return matrix;
+        return false;
     }
 
     private int GetTileID(GameObject gameObject)
@@ -155,25 +181,63 @@ public class WFCGenerator : MonoBehaviour
     }
     private void Observe()
     {
-        Cell cell = ChooseCell();
-        CollapseCell(cell);
+        int cellID = ChooseCell();
+        if (cellID == -1)
+        {
+
+            return;
+        }
+        CollapseCell(cellID);
+
+        foreach (var cell in tgs.CellGetNeighboursWithinRange(cellID, 1, patternRadius))
+        {
+            if (tgs.cells[cell].tileID <= 0)
+            {
+                tgs.cells[cell].tileID = 0;
+                uncollapsedNeighbors.Add(cell);
+            }
+        }
     }
 
-    private Cell ChooseCell()
+    private int ChooseCell()
     {
-        // find most constrained cell
-        return null;
+        // TODO: find most constrained cell, instead of first uncollapsed cell
+        if (uncollapsedNeighbors.Count == 0)
+        {
+            return -1;
+        }
+        int cell = uncollapsedNeighbors[0];
+        uncollapsedNeighbors.RemoveAt(0);
+        return cell;
     }
 
-    private void CollapseCell(Cell cell)
+    private void CollapseCell(int cellID)
     {
-        // set bool value for this cell in wave matrix
-
-        // set cell.tag to tileID
+        for (int cellSide = 0; cellSide < 6; cellSide++)
+        {
+            int neighborTileID = uniqueTileIDs.IndexOf(tgs.cells[tgs.CellGetNeighbour(cellID, (CELL_SIDE)cellSide)].tileID);
+            foreach (var possibleTile in uniqueTileIDs)
+            {
+                int possibleTileID = uniqueTileIDs.IndexOf(possibleTile);
+                Debug.Log("cellSide: " + cellSide + "  i: "+ possibleTileID + "  j: " + neighborTileID);
+                if (possibleTileID == -1 || neighborTileID == -1)
+                {
+                    continue;
+                }
+                if (adjacencyMatrices[cellSide][neighborTileID][possibleTileID])   // check if possible tileID has that neighbor
+                {
+                    tgs.cells[cellID].tileID = possibleTile;
+                }
+            }
+            Debug.Log(cellSide);
+        }
+        return;
     }
 
     private void Propagate()
     {
+
+        // update wave matrx
     }
 
 
@@ -182,10 +246,34 @@ public class WFCGenerator : MonoBehaviour
     {
         foreach (var cell in tgs.cells)
         {
-            if (tiles[cell.tag] != null) {
-                Instantiate(tiles[cell.tag], tgs.CellGetPosition(cell, true), Quaternion.identity);
+            if (cell.tileID != 0)
+            {
+                Instantiate(tiles[cell.tileID], tgs.CellGetPosition(cell, true), Quaternion.identity);
             }
         }
+        
         finishedRendering = true;
+    }
+
+    static T CreateJaggedArray<T>(params int[] lengths)
+    {
+        return (T)InitializeJaggedArray(typeof(T).GetElementType(), 0, lengths);
+    }
+
+    static object InitializeJaggedArray(Type type, int index, int[] lengths)
+    {
+        Array array = Array.CreateInstance(type, lengths[index]);
+        Type elementType = type.GetElementType();
+
+        if (elementType != null)
+        {
+            for (int i = 0; i < lengths[index]; i++)
+            {
+                array.SetValue(
+                    InitializeJaggedArray(elementType, index + 1, lengths), i);
+            }
+        }
+
+        return array;
     }
 }

@@ -344,6 +344,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_ConiferTree_1
       objectReference: {fileID: 0}
+    - target: {fileID: 1285225709040296242, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1917927977727540104, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
       propertyPath: m_RootOrder
       value: 3
@@ -362,7 +366,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1917927977727540104, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.22
       objectReference: {fileID: 0}
     - target: {fileID: 1917927977727540104, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -370,7 +374,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1917927977727540104, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.04
       objectReference: {fileID: 0}
     - target: {fileID: 1917927977727540104, guid: a8bb82ad4094d334581ee3933fc2c6f9, type: 3}
       propertyPath: m_LocalRotation.w
