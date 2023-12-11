@@ -108,7 +108,7 @@ public class WFCGenerator : MonoBehaviour
             inputCellList.Add(cellID);
             tgs.cells[cellID].tileID = tileID;
 
-            Destroy(tile.gameObject);
+            //Destroy(tile.gameObject);
         }
 
         if (inputCellList == null || inputCellList.Count == 0)
@@ -138,11 +138,28 @@ public class WFCGenerator : MonoBehaviour
         // add the tile of each neighbor cell to the pattern
         // if one neighbor cell has no tile in it, throw pattern away (border cells)
         // else add pattern with tileIDs to the patternlist
-
         foreach (var cell in inputCellList)
         {
             discard = false;
             PatternCell[] pattern = new PatternCell[patternSize];
+            List<int> neighbors = tgs.CellGetNeighbours(cell, 1);
+            Debug.Log(neighbors.Count);
+            pattern[0].cellID = cell;
+            pattern[0].tileID = tgs.cells[cell].tileID;
+            for (int i = 1; i < neighbors.Count; i++)
+            {
+                pattern[i].cellID = neighbors[i];
+                pattern[i].tileID = tgs.cells[pattern[i].cellID].tileID;
+                if (pattern[i].tileID == 0)
+                {
+                    discard = true;
+                }
+                if (!uncollapsedNeighbors.Contains(pattern[i].cellID))
+                {
+                    uncollapsedNeighbors.Add(pattern[i].cellID);
+                }
+            }
+            /*
             pattern[0].cellID = cell;
             pattern[1].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopLeft);
             pattern[2].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopRight);
@@ -165,6 +182,7 @@ public class WFCGenerator : MonoBehaviour
                 }
                 if (!discard) pattern[i].tileID = tile;
             }
+            */
             if (!discard) patternList.Add(pattern);
         }
     }
@@ -435,6 +453,36 @@ public class WFCGenerator : MonoBehaviour
 
         return array;
     }
+
+    private bool GetNeighbors(int cellID, out List<int> neighbors)
+    {
+        List<int> list = new List<int>();
+        int row = tgs.cells[cellID].row;
+        int col = tgs.cells[cellID].column;
+        int colCount = tgs.columnCount;
+        int rowCount = tgs.rowCount;
+        bool full = true;
+        list.Add(cellID);
+        if ((col % colCount == 0) || (col + 1 % colCount == 0)) full = false;
+        if ((row == rowCount - 1) || (row == 0)) full = false;
+        list.Add(cellID + 1);
+        list.Add(cellID - 1);
+        if (row % 2 == 0)
+        {
+            list.Add(cellID + colCount);
+            list.Add(cellID + colCount + 1);
+            list.Add(cellID - colCount);
+            list.Add(cellID - colCount + 1);
+        } else
+        {
+            list.Add(cellID + colCount);
+            list.Add(cellID + colCount - 1);
+            list.Add(cellID - colCount);
+            list.Add(cellID - colCount - 1);
+        }
+        neighbors = list;
+        return full;
+    }
     
     private int GetTileID(GameObject gameObject)
     {
@@ -474,6 +522,14 @@ public class WFCGenerator : MonoBehaviour
                 patternList[i][4].tileID + " " +
                 patternList[i][5].tileID + " " +
                 patternList[i][6].tileID);
+            Debug.Log("pattern" + i + ": " +
+                patternList[i][0].cellID + " " +
+                patternList[i][1].cellID + " " +
+                patternList[i][2].cellID + " " +
+                patternList[i][3].cellID + " " +
+                patternList[i][4].cellID + " " +
+                patternList[i][5].cellID + " " +
+                patternList[i][6].cellID);
         }
 
     }
