@@ -231,8 +231,12 @@ public class WFCGenerator : MonoBehaviour
 
     private void Propagate()
     {
-        UpdateUncollapsedNeighbors();
+        //UpdateUncollapsedNeighbors();
         // TODO: update wave matrix instead of updating only neighboring cells
+
+        //add new neighbors
+        //remove tile options for these neighbors
+        // if a neighbor had options removed: also remove that cells neighbors tile options
     }
 
     private void Choose()
@@ -355,36 +359,6 @@ public class WFCGenerator : MonoBehaviour
         }
 
         return array;
-    }
-
-    private bool GetNeighbors(int cellID, out List<int> neighbors)
-    {
-        List<int> list = new List<int>();
-        int row = tgs.cells[cellID].row;
-        int col = tgs.cells[cellID].column;
-        int colCount = tgs.columnCount;
-        int rowCount = tgs.rowCount;
-        bool full = true;
-        list.Add(cellID);
-        if ((col % colCount == 0) || (col + 1 % colCount == 0)) full = false;
-        if ((row == rowCount - 1) || (row == 0)) full = false;
-        list.Add(cellID + 1);
-        list.Add(cellID - 1);
-        if (row % 2 == 0)
-        {
-            list.Add(cellID + colCount);
-            list.Add(cellID + colCount + 1);
-            list.Add(cellID - colCount);
-            list.Add(cellID - colCount + 1);
-        } else
-        {
-            list.Add(cellID + colCount);
-            list.Add(cellID + colCount - 1);
-            list.Add(cellID - colCount);
-            list.Add(cellID - colCount - 1);
-        }
-        neighbors = list;
-        return full;
     }
     
     private int GetTileID(GameObject gameObject)
