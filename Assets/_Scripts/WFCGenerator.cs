@@ -34,7 +34,7 @@ public class WFCGenerator : MonoBehaviour
     int patternSize = 7;
 
     bool[][] waveMatrix;
-    List<PatternCell[]> patternList;
+    List<List<PatternCell>> patternList;
     List<int> uniqueTileList;
     bool[][][] adjacencyMatrices;
     List<int> inputCellList;
@@ -47,7 +47,7 @@ public class WFCGenerator : MonoBehaviour
         // Get a reference to Terrain Grid System's API
         tgs = TerrainGridSystem.instance;
         Generate();
-        //DisplayCells();
+        DisplayCells();
     }
 
 
@@ -71,10 +71,10 @@ public class WFCGenerator : MonoBehaviour
     {
         foreach (var cell in tgs.cells)
         {
-            cell.tileID = 0;
+            cell.tileID = -1;
         }
         uniqueTileList = new List<int>();
-        patternList = new List<PatternCell[]>();
+        patternList = new List<List<PatternCell>>();
         inputCellList = new List<int>();
         uncollapsedNeighbors = new List<int>();
         waveMatrix = new bool[tgs.cells.Count][];
@@ -103,12 +103,9 @@ public class WFCGenerator : MonoBehaviour
             if (!uniqueTileList.Contains(tileID))
             {
                 uniqueTileList.Add(tileID);
-                Debug.Log(tileID);
             }
             inputCellList.Add(cellID);
             tgs.cells[cellID].tileID = tileID;
-
-            //Destroy(tile.gameObject);
         }
 
         if (inputCellList == null || inputCellList.Count == 0)
@@ -140,51 +137,41 @@ public class WFCGenerator : MonoBehaviour
         // else add pattern with tileIDs to the patternlist
         foreach (var cell in inputCellList)
         {
-            discard = false;
-            PatternCell[] pattern = new PatternCell[patternSize];
-            List<int> neighbors = tgs.CellGetNeighbours(cell, 1);
-            Debug.Log(neighbors.Count);
-            pattern[0].cellID = cell;
-            pattern[0].tileID = tgs.cells[cell].tileID;
-            for (int i = 1; i < neighbors.Count; i++)
+            List<PatternCell> pattern = MakePattern(tgs.CellGetNeighbours(cell));
+            Debug.Log(pattern.Count);
+            if(pattern.Count != 6)
             {
-                pattern[i].cellID = neighbors[i];
-                pattern[i].tileID = tgs.cells[pattern[i].cellID].tileID;
-                if (pattern[i].tileID == 0)
-                {
-                    discard = true;
-                }
-                if (!uncollapsedNeighbors.Contains(pattern[i].cellID))
-                {
-                    uncollapsedNeighbors.Add(pattern[i].cellID);
-                }
+                continue;
             }
-            /*
-            pattern[0].cellID = cell;
-            pattern[1].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopLeft);
-            pattern[2].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.TopRight);
-            pattern[3].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.BottomRight);
-            pattern[4].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.BottomLeft);
-            pattern[5].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.Left);
-            pattern[6].cellID = tgs.CellGetNeighbour(cell, CELL_SIDE.Right);
-
-            for (int i = 0; i < patternSize; i++)
-            {
-                int tile = tgs.cells[pattern[i].cellID].tileID;
-                if (tile <= 0)
-                {
-                    discard = true;
-
-                    if (!uncollapsedNeighbors.Contains(pattern[i].cellID))
-                    {
-                        uncollapsedNeighbors.Add(pattern[i].cellID);
-                    }
-                }
-                if (!discard) pattern[i].tileID = tile;
-            }
-            */
-            if (!discard) patternList.Add(pattern);
+            PatternCell patternCell = new PatternCell();
+            patternCell.cellID = cell;
+            patternCell.tileID = tgs.cells[cell].tileID;
+            pattern.Add(patternCell);
+            patternList.Add(pattern);
         }
+    }
+
+    private List<PatternCell> MakePattern(List<Cell> cells)
+    {
+        List<PatternCell> result = new List<PatternCell>();
+        foreach (var cell in cells)
+        {
+            PatternCell patCell = new PatternCell();
+            int cellID = tgs.CellGetIndex(cell);
+            patCell.cellID = cellID;
+            patCell.tileID = tgs.cells[cellID].tileID;
+            if (patCell.tileID != -1)
+            {
+                result.Add(patCell);
+            } else
+            {
+                if (!uncollapsedNeighbors.Contains(cellID))
+                {
+                    uncollapsedNeighbors.Add(cellID);
+                }
+            }
+        }
+        return result;
     }
 
     private void InitUncollapsedNeighbors()
@@ -262,7 +249,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void Collapse()
     {
-        if (currentCell == -1)
+        if (currentCell == -1 || currentCell == null)
         {
             Debug.Log("no uncollapsed Cells left");
         }
@@ -271,7 +258,7 @@ public class WFCGenerator : MonoBehaviour
         // choose one of them randomly
         int index = UnityEngine.Random.Range(0, tgs.cells[currentCell].possiblePatterns.Count);
         if (index < 0 || index >= tgs.cells[currentCell].possiblePatterns.Count) return;
-        tgs.cells[currentCell].tileID = tgs.cells[currentCell].possiblePatterns[index][0].tileID;
+        tgs.cells[currentCell].tileID = tgs.cells[currentCell].possiblePatterns[index][6].tileID;
     }
 
     private void UpdateUncollapsedNeighbors()
@@ -279,7 +266,7 @@ public class WFCGenerator : MonoBehaviour
         // add new neighbor cells to the list
         foreach (var cell in tgs.CellGetNeighboursWithinRange(currentCell, 1, patternRadius))
         {
-            if (tgs.cells[cell].tileID <= 0 && !uncollapsedNeighbors.Contains(cell))
+            if (tgs.cells[cell].tileID < 0 && !uncollapsedNeighbors.Contains(cell))
             {
                 uncollapsedNeighbors.Add(cell);
                 tgs.cells[cell].possiblePatterns = patternList;
@@ -291,7 +278,7 @@ public class WFCGenerator : MonoBehaviour
         // remove all invalid patterns of a cell
         foreach (var cell in uncollapsedNeighbors)
         {
-            List<PatternCell[]> toRemove = new List<PatternCell[]>();
+            List<List<PatternCell>> toRemove = new List<List<PatternCell>>();
             if (cell < 0) continue;
             foreach (var pattern in tgs.cells[cell].possiblePatterns) 
             {
@@ -307,14 +294,14 @@ public class WFCGenerator : MonoBehaviour
         }
     }
 
-    private bool IsPatternValid(int cell, PatternCell[] pattern)
+    private bool IsPatternValid(int cell, List<PatternCell> pattern)
     {
         // a patterns is valid on this location, if all surrounding cells are either empty or match the tile of
         // the pattern on this side
         if (tgs.cells[cell].tileID != pattern[0].tileID) return false;
 
         int side = 0;
-        for (int i = 1; i < pattern.Length; i++)
+        for (int i = 1; i < pattern.Count; i++)
         {
             if (i == 1 || i == 4)
             {
@@ -425,7 +412,7 @@ public class WFCGenerator : MonoBehaviour
     {
         foreach (var cell in tgs.cells)
         {
-            if (cell.tileID != 0)
+            if (cell.tileID >= 0)
             {
                 Instantiate(tiles[cell.tileID], tgs.CellGetPosition(cell, true), Quaternion.identity);
             }
@@ -499,6 +486,21 @@ public class WFCGenerator : MonoBehaviour
 
     private void DebugData()
     {
+        foreach (var cell in tgs.CellGetNeighbours(150))
+        {
+            Debug.Log(cell.index);
+        }
+        foreach (var pattern in patternList)
+        {
+            Debug.Log(pattern[0].cellID + " tile: " + pattern[0].tileID);   //bottom left
+            Debug.Log(pattern[1].cellID + " tile: " + pattern[1].tileID);   //bottom right
+            Debug.Log(pattern[2].cellID + " tile: " + pattern[2].tileID);   //right
+            Debug.Log(pattern[3].cellID + " tile: " + pattern[3].tileID);   //left
+            Debug.Log(pattern[4].cellID + " tile: " + pattern[4].tileID);   //top right
+            Debug.Log(pattern[5].cellID + " tile: " + pattern[5].tileID);   //top left
+            Debug.Log(pattern[6].cellID + " tile: " + pattern[6].tileID);   //center
+        }
+        /*
         // matrices
         for (int i = 0; i < adjacencyMatrices.Length; i++)
         { 
@@ -531,6 +533,6 @@ public class WFCGenerator : MonoBehaviour
                 patternList[i][5].cellID + " " +
                 patternList[i][6].cellID);
         }
-
+        */
     }
 }

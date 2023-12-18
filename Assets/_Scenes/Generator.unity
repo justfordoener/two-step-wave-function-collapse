@@ -3585,7 +3585,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3517632883678287305, guid: e8e87e43fc24eb74387c96fb80a3a6a1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -89.13416
+      value: -72.246666
       objectReference: {fileID: 0}
     - target: {fileID: 3517632883678287305, guid: e8e87e43fc24eb74387c96fb80a3a6a1, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3593,7 +3593,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3517632883678287305, guid: e8e87e43fc24eb74387c96fb80a3a6a1, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 37.564766
+      value: 30.814764
       objectReference: {fileID: 0}
     - target: {fileID: 3517632883678287305, guid: e8e87e43fc24eb74387c96fb80a3a6a1, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8175,7 +8175,7 @@ MonoBehaviour:
   _circularFadeTarget: {fileID: 0}
   _circularFadeDistance: 500
   _circularFadeFallOff: 50
-  _enableGridEditor: 0
+  _enableGridEditor: 1
   cameraMain: {fileID: 963194227}
   _numCells: 2500
   _showCells: 1
