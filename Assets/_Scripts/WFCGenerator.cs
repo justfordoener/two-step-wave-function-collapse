@@ -323,90 +323,6 @@ public class WFCGenerator : MonoBehaviour
         return true;
     }
 
-    private int ChooseCell()
-    {
-        // TODO: find most constrained cell, instead of first uncollapsed cell
-        if (uncollapsedNeighbors.Count == 0)
-        {
-            return -1;
-        }
-        int cell = uncollapsedNeighbors[0];
-        uncollapsedNeighbors.RemoveAt(0);
-        return cell;
-    }
-
-    private void CollapseCell(int cellID)
-    {
-        for (int cellSide = 0; cellSide < 6; cellSide++)
-        {
-            int neighborTileID = uniqueTileList.IndexOf(tgs.cells[tgs.CellGetNeighbour(cellID, (CELL_SIDE)cellSide)].tileID);
-            foreach (var possibleTile in uniqueTileList)
-            {
-                int possibleTileID = uniqueTileList.IndexOf(possibleTile);
-                if (possibleTileID == -1 || neighborTileID == -1)
-                {
-                    continue;
-                }
-                if (adjacencyMatrices[cellSide][neighborTileID][possibleTileID])   // check if possible tileID has that neighbor
-                {
-                    tgs.cells[cellID].tileID = possibleTile;
-                }
-            }
-        }
-        return;
-    }
-
-    private void Collapse(int cellID)
-    {
-        bool dieIsses = true;
-        int neighborTileIndex = 0;
-        int side = 0;
-
-        for (int possibleTileIndex = 0; possibleTileIndex < uniqueTileList.Count; possibleTileIndex++)
-        {
-            dieIsses = false;
-            for (int cellSide = 0; cellSide < 6; cellSide++)
-            {
-                int neighbor = tgs.CellGetNeighbour(cellID, (CELL_SIDE)side);
-                if (neighbor < 0) continue;
-                neighborTileIndex = uniqueTileList.IndexOf(tgs.cells[neighbor].tileID);
-
-                if (cellSide == 1)
-                {
-                    side = 6;
-                }
-                else if (cellSide == 4)
-                {
-                    side = 7;
-                }
-                else
-                {
-                    side = cellSide;
-                }
-                if (possibleTileIndex == -1 || neighborTileIndex == -1)
-                {
-                    continue;
-                }
-
-                if (adjacencyMatrices[cellSide][neighborTileIndex][possibleTileIndex])   // check if possible tileID has that neighbor
-                {
-                    dieIsses = true;
-                } else
-                {
-                    dieIsses = false;
-                }
-            }
-
-            if (dieIsses)
-            {
-                tgs.cells[cellID].tileID = uniqueTileList[possibleTileIndex];
-                return;
-            }
-        }
-        return;
-    }
-
-
     // TODO: embedd this in the chunk system to only display cells inside render distance
     void DisplayCells()
     {
@@ -486,10 +402,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void DebugData()
     {
-        foreach (var cell in tgs.CellGetNeighbours(150))
-        {
-            Debug.Log(cell.index);
-        }
+        // pattern
         foreach (var pattern in patternList)
         {
             Debug.Log(pattern[0].cellID + " tile: " + pattern[0].tileID);   //bottom left
@@ -500,7 +413,7 @@ public class WFCGenerator : MonoBehaviour
             Debug.Log(pattern[5].cellID + " tile: " + pattern[5].tileID);   //top left
             Debug.Log(pattern[6].cellID + " tile: " + pattern[6].tileID);   //center
         }
-        /*
+
         // matrices
         for (int i = 0; i < adjacencyMatrices.Length; i++)
         { 
@@ -512,27 +425,5 @@ public class WFCGenerator : MonoBehaviour
                 }
             }
         }
-
-        // patterns
-        for (int i = 0; i < patternList.Count; i++)
-        {
-            Debug.Log("pattern" + i + ": " + 
-                patternList[i][0].tileID + " " +
-                patternList[i][1].tileID + " " +
-                patternList[i][2].tileID + " " +
-                patternList[i][3].tileID + " " +
-                patternList[i][4].tileID + " " +
-                patternList[i][5].tileID + " " +
-                patternList[i][6].tileID);
-            Debug.Log("pattern" + i + ": " +
-                patternList[i][0].cellID + " " +
-                patternList[i][1].cellID + " " +
-                patternList[i][2].cellID + " " +
-                patternList[i][3].cellID + " " +
-                patternList[i][4].cellID + " " +
-                patternList[i][5].cellID + " " +
-                patternList[i][6].cellID);
-        }
-        */
     }
 }
