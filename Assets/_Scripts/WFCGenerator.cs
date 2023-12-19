@@ -12,6 +12,7 @@ using UnityEngine.Assertions;
 using System.Runtime.CompilerServices;
 using System.Linq;
 using System.Drawing;
+using System.Threading.Tasks;
 
 public struct PatternCell
 {
@@ -56,10 +57,10 @@ public class WFCGenerator : MonoBehaviour
         Init();
         Analyze();
 
-        DebugData();
+        //DebugData();
 
-        //TODO iterate over all cells instead
-        for (int i = 0; i < repeats; i++) 
+        //TODO iterate over tgs.cells.size instead
+        for (int i = 0; i < repeats; i++)
         {
             Observe();
             Propagate();
@@ -86,9 +87,11 @@ public class WFCGenerator : MonoBehaviour
 
         CreatePatterns();
 
-        InitUncollapsedNeighbors();
-
         CalculateAdjacencyMatrices();
+
+        UpdateUncollapsedNeighbors();
+
+        //DebugUncollapsedNeighbors();
     }
 
     private void LinkTilesToGrid(GameObject terrain)
@@ -138,7 +141,6 @@ public class WFCGenerator : MonoBehaviour
         foreach (var cell in inputCellList)
         {
             List<PatternCell> pattern = MakePattern(tgs.CellGetNeighbours(cell));
-            Debug.Log(pattern.Count);
             if(pattern.Count != 6)
             {
                 continue;
@@ -148,6 +150,11 @@ public class WFCGenerator : MonoBehaviour
             patternCell.tileID = tgs.cells[cell].tileID;
             pattern.Add(patternCell);
             patternList.Add(pattern);
+        }
+
+        foreach (var cell in tgs.cells)
+        {
+            cell.possiblePatterns = new List<List<PatternCell>>(patternList);
         }
     }
 
@@ -174,13 +181,6 @@ public class WFCGenerator : MonoBehaviour
         return result;
     }
 
-    private void InitUncollapsedNeighbors()
-    {
-        foreach (var neighbor in uncollapsedNeighbors)
-        {
-            tgs.cells[neighbor].possiblePatterns = patternList;
-        }
-    }
     private void CalculateAdjacencyMatrices()
     {
         int n = uniqueTileList.Count;
@@ -189,34 +189,59 @@ public class WFCGenerator : MonoBehaviour
         {
             for (int j = 0; j < n; j++)
             {
-                adjacencyMatrices[0][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.TopLeft);
-                adjacencyMatrices[1][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.TopRight);
-                adjacencyMatrices[2][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.BottomRight);
-                adjacencyMatrices[3][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.BottomLeft);
-                adjacencyMatrices[4][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.Left);
-                adjacencyMatrices[5][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], CELL_SIDE.Right);
+                adjacencyMatrices[0][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 0);//bottom left
+                adjacencyMatrices[1][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 1);//bottom right
+                adjacencyMatrices[2][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 2);//right
+                adjacencyMatrices[3][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 3);//left
+                adjacencyMatrices[4][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 4);//top right
+                adjacencyMatrices[5][i][j] = CheckAdjacency(uniqueTileList[i], uniqueTileList[j], 5);//top left
             }
         }
+    }
 
+    private void UpdateUncollapsedNeighbors()
+    {
+        foreach (var neighbor in uncollapsedNeighbors)
+        {
+            foreach (var pattern in patternList)
+            {
+                if (!PatternFitsHere(neighbor, pattern))
+                {
+                    tgs.cells[neighbor].possiblePatterns.Remove(pattern);
+                }
+            }
+        }
+    }
+
+    private bool PatternFitsHere(int cell, List<PatternCell> pattern)
+    {
+        // if all neighbors match this pattern, return true
+        List<Cell> neighbors = tgs.CellGetNeighbours(cell);
+        for (int i = 0; i < neighbors.Count; i++)
+        {
+            // match, if neighbor tileID is either -1 or equal to pattern tileID
+            if (neighbors[i].tileID == -1) continue;
+            int neighborTileIndex = uniqueTileList.IndexOf(neighbors[i].tileID);
+            int tileIndex = uniqueTileList.IndexOf(pattern[6].tileID);
+            if (!adjacencyMatrices[i][tileIndex][neighborTileIndex])
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     // is there any pattern, where neighborTile is on cellSide of centerTile?
-    private bool CheckAdjacency(int centerTile, int neighborTile, CELL_SIDE cellSide)
+    private bool CheckAdjacency(int centerTile, int neighborTile, int cellSide)
     {
-        for (int i = 0; i < patternList.Count; i++)
+        foreach (var pattern in patternList)
         {
-            int patternCell = patternList[i][0].cellID;
-            int patternTile = patternList[i][0].tileID;
-
-            if (patternTile == centerTile)
+            int patternCenterTile = pattern[6].tileID;
+            int patternNeighborTile = pattern[cellSide].tileID;
+            
+            if ((patternCenterTile ==  centerTile) && (patternNeighborTile == neighborTile))
             {
-                int neighborCell = tgs.CellGetNeighbour(patternCell, cellSide);
-                // is this patterns neighborTile on cellSide the requested neighborTile?
-                if (neighborCell <= 0) continue;   // this pattern has no neighbor on this side. try the next pattern!
-                if (tgs.cells[neighborCell].tileID <= neighborTile)
-                {
-                    return true;
-                }
+                return true;
             }
         }
         return false;
@@ -231,12 +256,18 @@ public class WFCGenerator : MonoBehaviour
 
     private void Propagate()
     {
-        //UpdateUncollapsedNeighbors();
-        // TODO: update wave matrix instead of updating only neighboring cells
-
         //add new neighbors
-        //remove tile options for these neighbors
-        // if a neighbor had options removed: also remove that cells neighbors tile options
+        foreach (var neighbor in tgs.CellGetNeighbours(tgs.cells[currentCell]))
+        {
+            if (!uncollapsedNeighbors.Contains(tgs.CellGetIndex(neighbor)))
+            {
+                uncollapsedNeighbors.Add(tgs.CellGetIndex(neighbor));
+            }
+        }
+
+
+        //remove tile options for this new neighbors
+        UpdateUncollapsedNeighbors(); //TODO make it recursive
     }
 
     private void Choose()
@@ -258,73 +289,11 @@ public class WFCGenerator : MonoBehaviour
             Debug.Log("no uncollapsed Cells left");
         }
 
-        // determine possible patterns for this cell
-        // choose one of them randomly
+        // choose one of the possible patterns randomly
+        // TODO: choose based on DAG weights
         int index = UnityEngine.Random.Range(0, tgs.cells[currentCell].possiblePatterns.Count);
         if (index < 0 || index >= tgs.cells[currentCell].possiblePatterns.Count) return;
         tgs.cells[currentCell].tileID = tgs.cells[currentCell].possiblePatterns[index][6].tileID;
-    }
-
-    private void UpdateUncollapsedNeighbors()
-    {
-        // add new neighbor cells to the list
-        foreach (var cell in tgs.CellGetNeighboursWithinRange(currentCell, 1, patternRadius))
-        {
-            if (tgs.cells[cell].tileID < 0 && !uncollapsedNeighbors.Contains(cell))
-            {
-                uncollapsedNeighbors.Add(cell);
-                tgs.cells[cell].possiblePatterns = patternList;
-            }
-        }
-
-        // update possiblePatterns for each cell
-        // check each possible pattern for each cell if its valid
-        // remove all invalid patterns of a cell
-        foreach (var cell in uncollapsedNeighbors)
-        {
-            List<List<PatternCell>> toRemove = new List<List<PatternCell>>();
-            if (cell < 0) continue;
-            foreach (var pattern in tgs.cells[cell].possiblePatterns) 
-            {
-                if (!IsPatternValid(cell, pattern))
-                {
-                    toRemove.Add(pattern);
-                }
-            }
-            foreach (var pattern in toRemove)
-            {
-                tgs.cells[cell].possiblePatterns.Remove(pattern);
-            }
-        }
-    }
-
-    private bool IsPatternValid(int cell, List<PatternCell> pattern)
-    {
-        // a patterns is valid on this location, if all surrounding cells are either empty or match the tile of
-        // the pattern on this side
-        if (tgs.cells[cell].tileID != pattern[0].tileID) return false;
-
-        int side = 0;
-        for (int i = 1; i < pattern.Count; i++)
-        {
-            if (i == 1 || i == 4)
-            {
-                side++;
-            }
-
-            if (tgs.CellGetNeighbour(cell, (CELL_SIDE)side) <= 0)
-            {
-                continue;
-            }
-
-            if (tgs.cells[tgs.CellGetNeighbour(cell, (CELL_SIDE)side)].tileID != pattern[i].tileID)
-            {
-                return false;
-            }
-
-            side++;
-        }
-        return true;
     }
 
     // TODO: embedd this in the chunk system to only display cells inside render distance
@@ -374,6 +343,13 @@ public class WFCGenerator : MonoBehaviour
         }
     }
 
+    private void DebugUncollapsedNeighbors()
+    {
+        foreach (var n in uncollapsedNeighbors)
+        {
+            Debug.Log("pattern count of " + n + ": " + tgs.cells[n].possiblePatterns.Count);
+        }
+    }
     private void DebugData()
     {
         // pattern
@@ -386,11 +362,12 @@ public class WFCGenerator : MonoBehaviour
             Debug.Log(pattern[4].cellID + " tile: " + pattern[4].tileID);   //top right
             Debug.Log(pattern[5].cellID + " tile: " + pattern[5].tileID);   //top left
             Debug.Log(pattern[6].cellID + " tile: " + pattern[6].tileID);   //center
+            Debug.Log(" ");
         }
 
         // matrices
         for (int i = 0; i < adjacencyMatrices.Length; i++)
-        { 
+        {
             for (int k = 0; k < uniqueTileList.Count; k++)
             {
                 for (int l = 0; l < uniqueTileList.Count; l++)
@@ -398,6 +375,11 @@ public class WFCGenerator : MonoBehaviour
                     Debug.Log("Matrix " + i + k + l + ": " + adjacencyMatrices[i][k][l]);
                 }
             }
+            Debug.Log(" ");
         }
+
+        // neigbors
+
     }
+
 }
