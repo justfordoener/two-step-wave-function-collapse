@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3517632883678287305}
   - component: {fileID: 8666191178683943532}
-  - component: {fileID: 1769961990609846263}
+  - component: {fileID: -5081364429152440239}
   m_Layer: 8
   m_Name: _meadow_template
   m_TagString: tile
@@ -63,7 +63,7 @@ LODGroup:
     renderers:
     - renderer: {fileID: 3204211508215085709}
   m_Enabled: 1
---- !u!114 &1769961990609846263
+--- !u!114 &-5081364429152440239
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -72,12 +72,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 884258660595716319}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e8f8e714a3fdb149a4b1ea480a40ff7, type: 3}
+  m_Script: {fileID: 11500000, guid: d8b0cdd37af8bff43a0c59d13b7f02e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cellID: -1
-  row: -1
-  col: -1
+  children: []
+  weight: 0
+  biome: 1
 --- !u!1 &2379350288550314554
 GameObject:
   m_ObjectHideFlags: 0
@@ -89,7 +89,7 @@ GameObject:
   - component: {fileID: 1469033214604957047}
   - component: {fileID: 7325833830816572741}
   - component: {fileID: 2522007751253165969}
-  m_Layer: 8
+  m_Layer: 0
   m_Name: HexGrass_Base_LOD1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -172,7 +172,7 @@ GameObject:
   - component: {fileID: 1091155822744343069}
   - component: {fileID: 773043361111864858}
   - component: {fileID: 3204211508215085709}
-  m_Layer: 8
+  m_Layer: 0
   m_Name: HexGrass_Base_LOD2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -255,7 +255,7 @@ GameObject:
   - component: {fileID: 3276750971276343797}
   - component: {fileID: 3701629537171421796}
   - component: {fileID: 8001328998854191897}
-  m_Layer: 8
+  m_Layer: 0
   m_Name: HexGrass_Base_LOD0
   m_TagString: Untagged
   m_Icon: {fileID: 0}

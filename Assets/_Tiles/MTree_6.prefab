@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1857741206073300149
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 884258660595716319, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_Name
+      value: MTree_6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_RootOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.6495191
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.00000011920929
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.1249999
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+--- !u!4 &2961435272748351868 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+  m_PrefabInstance: {fileID: 1857741206073300149}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8714312882993363592
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 2961435272748351868}
+    m_Modifications:
+    - target: {fileID: 3654056892660593890, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_Name
+      value: PF_RegTree_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3654056892660593890, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_RootOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.53879315
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.53879315
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.53879315
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4178779492257001048, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d65d5f9e8a4945240bdb7fc227af11a7, type: 3}

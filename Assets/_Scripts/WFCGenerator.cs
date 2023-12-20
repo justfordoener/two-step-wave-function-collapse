@@ -57,10 +57,15 @@ public class WFCGenerator : MonoBehaviour
     {
         // Get a reference to Terrain Grid System's API
         tgs = TerrainGridSystem.instance;
+        MakeDAG();
         Generate();
         DisplayCells();
     }
 
+    private void MakeDAG()
+    {
+
+    }
 
     void Generate()
     {
