@@ -93,9 +93,10 @@ GameObject:
   m_Component:
   - component: {fileID: 8737863177218443320}
   - component: {fileID: 4371536386213580716}
+  - component: {fileID: 1818081836973415732}
   m_Layer: 8
   m_Name: Dirt_6
-  m_TagString: Untagged
+  m_TagString: tile
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4294967295
@@ -115,7 +116,7 @@ Transform:
   - {fileID: 613191151286833604}
   - {fileID: 4488574105259977741}
   m_Father: {fileID: 0}
-  m_RootOrder: 2
+  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &4371536386213580716
 LODGroup:
@@ -140,6 +141,21 @@ LODGroup:
     renderers:
     - renderer: {fileID: 2499876101684458927}
   m_Enabled: 1
+--- !u!114 &1818081836973415732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6197145477441892793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e8f8e714a3fdb149a4b1ea480a40ff7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cellID: -1
+  row: -1
+  col: -1
 --- !u!1 &6369869520429806132
 GameObject:
   m_ObjectHideFlags: 0

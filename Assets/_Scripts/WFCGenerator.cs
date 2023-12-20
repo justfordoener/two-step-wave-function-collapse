@@ -13,11 +13,24 @@ using System.Runtime.CompilerServices;
 using System.Linq;
 using System.Drawing;
 using System.Threading.Tasks;
+using TreeEditor;
 
 public struct PatternCell
 {
     public int cellID;
     public int tileID;
+}
+
+public enum TREE_TYPE
+{
+    Leaf, Node
+}
+
+public struct Tree
+{
+    public List<Tree> children;
+    public TREE_TYPE type;
+    public double weight;
 }
 
 public class WFCGenerator : MonoBehaviour
@@ -27,21 +40,18 @@ public class WFCGenerator : MonoBehaviour
     [SerializeField]
     GameObject[] tiles = null;
     [SerializeField]
-    int patternRadius = 1;
-    [SerializeField]
     int repeats = 100;
     [SerializeField]
     bool debug = false;
-    int patternSize = 7;
 
-    bool[][] waveMatrix;
     List<List<PatternCell>> patternList;
     List<int> uniqueTileList;
-    bool[][][] adjacencyMatrices;
     List<int> inputCellList;
     List<int> uncollapsedNeighbors;
-    bool discard;
+    bool[][][] adjacencyMatrices;
     int currentCell;
+
+    public const int HEXAGONAL_DIRECTIONS = 6;
 
     void Start()
     {
@@ -57,9 +67,10 @@ public class WFCGenerator : MonoBehaviour
         Init();
         Analyze();
 
-        //DebugData();
+        if (debug) DebugData();
 
         //TODO iterate over tgs.cells.size instead
+        if (repeats > tgs.cells.Count) repeats = tgs.cells.Count;
         for (int i = 0; i < repeats; i++)
         {
             Observe();
@@ -78,12 +89,13 @@ public class WFCGenerator : MonoBehaviour
         patternList = new List<List<PatternCell>>();
         inputCellList = new List<int>();
         uncollapsedNeighbors = new List<int>();
-        waveMatrix = new bool[tgs.cells.Count][];
     }
 
     private void Analyze()
     {
         LinkTilesToGrid(ReadInput());
+
+        DestroyAllTiles();
 
         CreatePatterns();
 
@@ -91,7 +103,14 @@ public class WFCGenerator : MonoBehaviour
 
         UpdateUncollapsedNeighbors();
 
-        //DebugUncollapsedNeighbors();
+        if (debug) DebugUncollapsedNeighbors();
+    }
+
+    private void DestroyAllTiles()
+    {
+        foreach (var go in GameObject.FindGameObjectsWithTag("tile")) {
+            go.SetActive(false);
+        }
     }
 
     private void LinkTilesToGrid(GameObject terrain)
@@ -127,29 +146,34 @@ public class WFCGenerator : MonoBehaviour
                 return go;
             }
         }
-        Debug.LogError("no terrain gameobject in biomes scene");
+        Debug.LogError("no gameobject in input scene with layer 'Terrain' (must be on layer 7)");
         return null;
     }
 
     private void CreatePatterns()
     {
-        // go through all cells of inputMap
-        // make new pattern
-        // add the tile of each neighbor cell to the pattern
-        // if one neighbor cell has no tile in it, throw pattern away (border cells)
-        // else add pattern with tileIDs to the patternlist
+        bool skip = false;
         foreach (var cell in inputCellList)
         {
-            List<PatternCell> pattern = MakePattern(tgs.CellGetNeighbours(cell));
-            if(pattern.Count != 6)
+            skip = false;
+            for (int rotation = 0; rotation < HEXAGONAL_DIRECTIONS; rotation++)
             {
-                continue;
+                if (skip) continue;
+                List<PatternCell> pattern = MakePattern(tgs.CellGetNeighbours(cell), rotation);
+                if (pattern.Count != 6)
+                {
+                    skip = true;
+                    break;
+                }
+
+                // add pattern center on last position (pattern[6])
+                PatternCell patternCell = new PatternCell();
+                patternCell.cellID = cell;
+                patternCell.tileID = tgs.cells[cell].tileID;
+                pattern.Add(patternCell);
+
+                patternList.Add(pattern);
             }
-            PatternCell patternCell = new PatternCell();
-            patternCell.cellID = cell;
-            patternCell.tileID = tgs.cells[cell].tileID;
-            pattern.Add(patternCell);
-            patternList.Add(pattern);
         }
 
         foreach (var cell in tgs.cells)
@@ -158,13 +182,15 @@ public class WFCGenerator : MonoBehaviour
         }
     }
 
-    private List<PatternCell> MakePattern(List<Cell> cells)
+    private List<PatternCell> MakePattern(List<Cell> cells, int rotation)
     {
         List<PatternCell> result = new List<PatternCell>();
-        foreach (var cell in cells)
+        //foreach (var cell in cells)
+        for (int i = 0; i < HEXAGONAL_DIRECTIONS; i++)
         {
+            //TODO check for symmetry in tiles
             PatternCell patCell = new PatternCell();
-            int cellID = tgs.CellGetIndex(cell);
+            int cellID = tgs.CellGetIndex(cells[(i + rotation) % HEXAGONAL_DIRECTIONS]);
             patCell.cellID = cellID;
             patCell.tileID = tgs.cells[cellID].tileID;
             if (patCell.tileID != -1)
@@ -265,7 +291,6 @@ public class WFCGenerator : MonoBehaviour
             }
         }
 
-
         //remove tile options for this new neighbors
         UpdateUncollapsedNeighbors(); //TODO make it recursive
     }
@@ -284,7 +309,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void Collapse()
     {
-        if (currentCell == -1 || currentCell == null)
+        if (currentCell == -1)
         {
             Debug.Log("no uncollapsed Cells left");
         }
@@ -350,6 +375,7 @@ public class WFCGenerator : MonoBehaviour
             Debug.Log("pattern count of " + n + ": " + tgs.cells[n].possiblePatterns.Count);
         }
     }
+
     private void DebugData()
     {
         // pattern
