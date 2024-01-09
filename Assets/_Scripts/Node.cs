@@ -10,7 +10,6 @@ public enum BIOME
 
 public class Node : MonoBehaviour
 {
-    public List<Node> children = new List<Node>();
-    public double weight;
+    public List<Edge> children = new List<Edge>();
     public BIOME biome;
 }

@@ -25,7 +25,6 @@ namespace HexTileGrid
         private int m_selectedObjectGridDistance = 6;
         private bool m_enablePositionSnapping = true;
         private bool m_enableRotationSnapping = true;
-        private float m_rotationSensitivity = 4.0f;
 
         [MenuItem("Tools/Hex Tile Grid Window")]
         public static void ShowWindow()
