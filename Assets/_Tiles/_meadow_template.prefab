@@ -75,9 +75,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b0cdd37af8bff43a0c59d13b7f02e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  children: []
-  weight: 0
   biome: 1
+  children: []
+  leaf: 1
 --- !u!1 &2379350288550314554
 GameObject:
   m_ObjectHideFlags: 0

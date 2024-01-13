@@ -12,6 +12,14 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: children.Array.data[0].node
+      value: 
+      objectReference: {fileID: 1833732374437678725, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: children.Array.data[1].node
+      value: 
+      objectReference: {fileID: 1594154797060478030, guid: ca08753bfe1e3c94caab0ca9d220a912, type: 3}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
       propertyPath: children.Array.data[0].child
       value: 
       objectReference: {fileID: 1833732374437678725, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}

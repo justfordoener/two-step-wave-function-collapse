@@ -14,17 +14,27 @@ public enum BIOME
     Meadow,
     Mountain,
     River,
-    Lake
+    Lake,
+    None
+}
+
+[System.Serializable]
+public class NodeEntry
+{
+    public GameObject node;
+    public float weight;
 }
 
 public class Node : MonoBehaviour
 {
-    [System.Serializable]
-    public class NodeEntry
-    {
-        public GameObject child;
-        public float weight;
-    }
     public BIOME biome;
     public NodeEntry[] children;
+    public bool isLeaf;
+
+    public Node(NodeEntry[] n, BIOME b, bool l)
+    {
+        isLeaf = l;
+        biome = b;
+        children = n;
+    }
 }

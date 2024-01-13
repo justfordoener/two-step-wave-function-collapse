@@ -2207,7 +2207,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   layers:
-    grid: 7
+    terrain: 7
     DAG: 9
   tiles:
   - {fileID: 142280, guid: 306b58fa293a847f1bcfb27880d2529e, type: 3}
@@ -2217,8 +2217,9 @@ MonoBehaviour:
   - {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
   - {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
   - {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
-  repeats: 10000
-  debug: 1
+  repeats: 1500
+  debug: 0
+  DAG: []
 --- !u!33 &3192413712889324929
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -2463,7 +2464,7 @@ MonoBehaviour:
   _territoriesHideNeutralCells: 0
   _numTerritories: 15
   _territoriesMaxIterations: 0
-  _territoriesAsymmetry: 0.66
+  _territoriesAsymmetry: 0.703
   _territoriesOrganic: 0
   _showTerritories: 1
   _showTerritoriesInteriorBorders: 0

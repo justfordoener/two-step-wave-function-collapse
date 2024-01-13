@@ -32,6 +32,18 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
     - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: children.Array.data[0].node
+      value: 
+      objectReference: {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: children.Array.data[1].node
+      value: 
+      objectReference: {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: children.Array.data[2].node
+      value: 
+      objectReference: {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
       propertyPath: children.Array.data[0].child
       value: 
       objectReference: {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}

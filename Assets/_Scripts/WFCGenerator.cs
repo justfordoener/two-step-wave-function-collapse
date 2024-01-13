@@ -38,31 +38,40 @@ public struct Tree
 [System.Serializable]
 public struct LayerFields
 {
-    public int grid;
+    public int terrain;
     public int DAG;
 }
 
+
 public class WFCGenerator : MonoBehaviour
 {
-    TerrainGridSystem tgs;
+    public const int HEXAGONAL_DIRECTIONS = 6;
+
     [SerializeField]
     LayerFields layers;
+
     [SerializeField]
     GameObject[] tiles = null;
+    
     [SerializeField]
     int repeats = 100;
+    
     [SerializeField]
     bool debug = false;
 
+    [SerializeField]
+    Node[] DAG;
+
+    [SerializeField]
+    Node[] TerritoryNodes;
+
+    TerrainGridSystem tgs;
     List<List<PatternCell>> patternList;
     List<int> uniqueTileList;
     List<int> inputCellList;
     List<int> uncollapsedNeighbors;
     bool[][][] adjacencyMatrices;
     int currentCell;
-    Node[] DAG;
-
-    public const int HEXAGONAL_DIRECTIONS = 6;
 
     void Start()
     {
@@ -101,17 +110,19 @@ public class WFCGenerator : MonoBehaviour
         {
             cell.tileID = -1;
         }
-        uniqueTileList = new List<int>();
-        patternList = new List<List<PatternCell>>();
-        inputCellList = new List<int>();
-        uncollapsedNeighbors = new List<int>();
+        uniqueTileList          = new List<int>();
+        patternList             = new List<List<PatternCell>>();
+        inputCellList           = new List<int>();
+        uncollapsedNeighbors    = new List<int>();
+        DAG                     = new Node[tgs.territories.Count];
+        TerritoryNodes          = new Node[tgs.territories.Count];
     }
 
     private void Analyze()
     {
-        LinkTilesToGrid(ReadInput(layers.grid));
+        LinkTilesToGrid(ReadInput(layers.terrain));
 
-        LinkDAGs(ReadInput(layers.DAG));
+        LinkTerritoriesToDAG(ReadInput(layers.DAG));
 
         DestroyAllTiles();
 
@@ -124,35 +135,64 @@ public class WFCGenerator : MonoBehaviour
         if (debug) DebugUncollapsedNeighbors();
     }
 
+    private void LinkTerritoriesToDAG(GameObject dag)
+    {
+        // TODO: check if DAG is valid
+
+        // fill TerritoryNodes
+        for (int i = 0; i < tgs.territories.Count; i++)
+        {
+            TerritoryNodes[i] = SelectBiomeNode(dag.GetComponent<Node>().children);
+        }
+    }
+
+    private Node SelectBiomeNode(NodeEntry[] entry)
+    {
+        return null;
+    }
+
+    /*
     private void LinkDAGs(GameObject dag)
     {
         //TODO check if DAG is valid
 
         // link dags to territories/regions/biomes
+        // result: DAG[ID] contains the node with tile prefabs as childs of territory <ID>
         foreach (var territory in tgs.territories)
         {
             int ID = tgs.TerritoryGetIndex(territory);
-            FindLeafNode(ID, dag.GetComponent<Node>());
+            FindLeafBiome(ID, dag.GetComponent<Node>());
         }
     }
 
-    private void FindLeafNode(int ID, Node node)
+    private void FindLeafBiome(int ID, Node node)
     {
-        float rng = UnityEngine.Random.Range(0.0f, 1.0f);
-        float add = 0;
-        foreach (var entry in node.children)
+        if (node.isLeaf) { return; }
+
+        Node childNode;
+        if (!SelectChild(node, out childNode))
         {
-            if (entry.weight + add > rng)
-            {
-                DAG[ID] = entry.child.GetComponent<Node>();
-                FindLeafNode(ID, node);
-            }
-            else
-            {
-                add += entry.weight;
-            }
+            return;
+        }
+        if (childNode.GetComponent<Node>() != null)
+        {
+            DAG[ID] = childNode.GetComponent<Node>();
+            FindLeafBiome(ID, DAG[ID]);
+            return;
         }
     }
+
+    private bool SelectChild(Node node, out Node childNode)
+    {
+        if (node.GetComponent<Node>().children.Length <= 0) {
+            childNode = null;
+            return false;
+        }
+        childNode = node.GetComponent<Node>().children[0].node.GetComponent<Node>();
+        // TODO
+        return true;
+    }
+    */
 
     private void DestroyAllTiles()
     {
