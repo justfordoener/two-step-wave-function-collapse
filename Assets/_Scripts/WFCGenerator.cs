@@ -14,6 +14,8 @@ using System.Linq;
 using System.Drawing;
 using System.Threading.Tasks;
 using TreeEditor;
+using UnityEditor.UIElements;
+using TMPro.EditorUtilities;
 
 public struct PatternCell
 {
@@ -33,10 +35,18 @@ public struct Tree
     public double weight;
 }
 
+[System.Serializable]
+public struct LayerFields
+{
+    public int grid;
+    public int DAG;
+}
+
 public class WFCGenerator : MonoBehaviour
 {
     TerrainGridSystem tgs;
-
+    [SerializeField]
+    LayerFields layers;
     [SerializeField]
     GameObject[] tiles = null;
     [SerializeField]
@@ -50,6 +60,7 @@ public class WFCGenerator : MonoBehaviour
     List<int> uncollapsedNeighbors;
     bool[][][] adjacencyMatrices;
     int currentCell;
+    Node[] DAG;
 
     public const int HEXAGONAL_DIRECTIONS = 6;
 
@@ -98,7 +109,9 @@ public class WFCGenerator : MonoBehaviour
 
     private void Analyze()
     {
-        LinkTilesToGrid(ReadInput());
+        LinkTilesToGrid(ReadInput(layers.grid));
+
+        LinkDAGs(ReadInput(layers.DAG));
 
         DestroyAllTiles();
 
@@ -109,6 +122,36 @@ public class WFCGenerator : MonoBehaviour
         UpdateUncollapsedNeighbors();
 
         if (debug) DebugUncollapsedNeighbors();
+    }
+
+    private void LinkDAGs(GameObject dag)
+    {
+        //TODO check if DAG is valid
+
+        // link dags to territories/regions/biomes
+        foreach (var territory in tgs.territories)
+        {
+            int ID = tgs.TerritoryGetIndex(territory);
+            FindLeafNode(ID, dag.GetComponent<Node>());
+        }
+    }
+
+    private void FindLeafNode(int ID, Node node)
+    {
+        float rng = UnityEngine.Random.Range(0.0f, 1.0f);
+        float add = 0;
+        foreach (var entry in node.children)
+        {
+            if (entry.weight + add > rng)
+            {
+                DAG[ID] = entry.child.GetComponent<Node>();
+                FindLeafNode(ID, node);
+            }
+            else
+            {
+                add += entry.weight;
+            }
+        }
     }
 
     private void DestroyAllTiles()
@@ -142,16 +185,18 @@ public class WFCGenerator : MonoBehaviour
         }
     }
 
-    private GameObject ReadInput()
+    private GameObject ReadInput(int layer)
     {
         foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            if (go.layer == 7)
+            if (go.layer == layer)
             {
                 return go;
             }
         }
-        Debug.LogError("no gameobject in input scene with layer 'Terrain' (must be on layer 7)");
+        Debug.LogError("the scene is not properly setup! Please make sure, that all specified game objects are " +
+                       "listed in the hierarchy.");
+
         return null;
     }
 
