@@ -16,6 +16,8 @@ using System.Threading.Tasks;
 using TreeEditor;
 using UnityEditor.UIElements;
 using TMPro.EditorUtilities;
+using static Unity.VisualScripting.Metadata;
+using UnityEditorInternal;
 
 public struct PatternCell
 {
@@ -142,12 +144,29 @@ public class WFCGenerator : MonoBehaviour
         // fill TerritoryNodes
         for (int i = 0; i < tgs.territories.Count; i++)
         {
-            TerritoryNodes[i] = SelectBiomeNode(dag.GetComponent<Node>().children);
+            TerritoryNodes[i] = SelectBiomeNode(dag);
         }
     }
 
-    private Node SelectBiomeNode(NodeEntry[] entry)
+    private Node SelectBiomeNode(GameObject node)
     {
+        if (node.GetComponent<Node>().hasLeaves)
+        {
+            return node.GetComponent<Node>();
+        }
+
+        float rng = UnityEngine.Random.Range(0.0f, 1.0f);
+        float lastWeight = 0.0f;
+        for (int i = 0; i < node.transform.childCount; i++)
+        {
+            GameObject child = node.transform.GetChild(i).gameObject;
+            float childWeight = child.GetComponent<Node>().weight + lastWeight;
+            if (rng < childWeight)
+            {
+                return child.GetComponent<Node>();
+            }
+            lastWeight = childWeight;
+        }
         return null;
     }
 

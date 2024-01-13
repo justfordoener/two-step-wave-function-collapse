@@ -19,22 +19,19 @@ public enum BIOME
 }
 
 [System.Serializable]
-public class NodeEntry
-{
-    public GameObject node;
-    public float weight;
-}
-
 public class Node : MonoBehaviour
 {
-    public BIOME biome;
-    public NodeEntry[] children;
-    public bool isLeaf;
+    [SerializeField]
+    public GameObject tile;
 
-    public Node(NodeEntry[] n, BIOME b, bool l)
+    public BIOME biome;
+    public bool hasLeaves;
+    public float weight;
+
+    public Node(Node[] c, BIOME b, bool l, float w)
     {
-        isLeaf = l;
+        hasLeaves = l;
         biome = b;
-        children = n;
+        weight = w;
     }
 }

@@ -76,6 +76,14 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -2070319121997452965, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+      propertyPath: tile
+      value: 
+      objectReference: {fileID: 7254319901881392836}
+    - target: {fileID: -2070319121997452965, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+      propertyPath: biome
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 884258660595716319, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
       propertyPath: m_Name
       value: FBush_1
@@ -129,5 +137,10 @@ PrefabInstance:
 --- !u!4 &6356872025944988626 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3517632883678287305, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+  m_PrefabInstance: {fileID: 7559574639709589019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7254319901881392836 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 884258660595716319, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
   m_PrefabInstance: {fileID: 7559574639709589019}
   m_PrefabAsset: {fileID: 0}

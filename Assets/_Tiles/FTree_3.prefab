@@ -76,6 +76,10 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -2070319121997452965, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+      propertyPath: tile
+      value: 
+      objectReference: {fileID: 1195679129604593402}
     - target: {fileID: 884258660595716319, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
       propertyPath: m_Name
       value: FTree_3
@@ -126,6 +130,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+--- !u!1 &1195679129604593402 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 884258660595716319, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}
+  m_PrefabInstance: {fileID: 2076831523007415845}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3171456886475084780 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3517632883678287305, guid: 327e3be5280b0bc4fba46ee68ec3dcfc, type: 3}

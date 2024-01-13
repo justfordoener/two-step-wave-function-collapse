@@ -8,6 +8,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -5081364429152440239, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: tile
+      value: 
+      objectReference: {fileID: 5313492251783761482}
+    - target: {fileID: -5081364429152440239, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
       propertyPath: weight
       value: 0
       objectReference: {fileID: 0}
@@ -61,6 +65,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+--- !u!1 &5313492251783761482 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 884258660595716319, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+  m_PrefabInstance: {fileID: 5042014649135029909}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8442544939713350492 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}

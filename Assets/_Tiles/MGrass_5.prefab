@@ -8,12 +8,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -5081364429152440239, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+      propertyPath: tile
+      value: 
+      objectReference: {fileID: 6384991912948053824}
+    - target: {fileID: -5081364429152440239, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
       propertyPath: weight
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 884258660595716319, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
       propertyPath: m_Name
-      value: MeadowGrass_3
+      value: MGrass_5
       objectReference: {fileID: 0}
     - target: {fileID: 3517632883678287305, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
       propertyPath: m_RootOrder
@@ -61,3 +65,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+--- !u!1 &6384991912948053824 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 884258660595716319, guid: b6dfe976ffc1fbd4ca3300689518a6b6, type: 3}
+  m_PrefabInstance: {fileID: 6114068335054055327}
+  m_PrefabAsset: {fileID: 0}

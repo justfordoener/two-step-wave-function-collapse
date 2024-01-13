@@ -268,7 +268,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7125617385996629887, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -8.75
       objectReference: {fileID: 0}
     - target: {fileID: 7125617385996629887, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -276,7 +276,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7125617385996629887, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -6.9
       objectReference: {fileID: 0}
     - target: {fileID: 7125617385996629887, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -305,6 +305,10 @@ PrefabInstance:
     - target: {fileID: 7125617385996629887, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8702728856477551636, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
+      propertyPath: weight
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
@@ -2217,9 +2221,10 @@ MonoBehaviour:
   - {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
   - {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
   - {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
-  repeats: 1500
+  repeats: 200
   debug: 0
   DAG: []
+  TerritoryNodes: []
 --- !u!33 &3192413712889324929
 MeshFilter:
   m_ObjectHideFlags: 0
