@@ -1,23 +1,8 @@
 using System;
-using System.Text.RegularExpressions;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
 using TGS;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Unity.VisualScripting;
-using UnityEngine.Assertions;
-using System.Runtime.CompilerServices;
-using System.Linq;
-using System.Drawing;
-using System.Threading.Tasks;
-using TreeEditor;
-using UnityEditor.UIElements;
-using TMPro.EditorUtilities;
-using static Unity.VisualScripting.Metadata;
-using UnityEditorInternal;
 
 public struct PatternCell
 {
@@ -49,23 +34,13 @@ public class WFCGenerator : MonoBehaviour
 {
     public const int HEXAGONAL_DIRECTIONS = 6;
 
-    [SerializeField]
-    LayerFields layers;
-
-    [SerializeField]
-    GameObject[] tiles = null;
-    
-    [SerializeField]
-    int repeats = 100;
-    
-    [SerializeField]
-    bool debug = false;
-
-    [SerializeField]
-    Node[] DAG;
-
-    [SerializeField]
-    Node[] TerritoryNodes;
+    [SerializeField] LayerFields layers;
+    [SerializeField] GameObject[] tiles = null;    
+    [SerializeField] int repeats = 100;    
+    [SerializeField] bool debug = false;
+    [SerializeField] bool removeInputTiles = false;
+    [SerializeField] int startCell = 525;
+    [SerializeField] Node[] territoryNodes;
 
     TerrainGridSystem tgs;
     List<List<PatternCell>> patternList;
@@ -79,16 +54,9 @@ public class WFCGenerator : MonoBehaviour
     {
         // Get a reference to Terrain Grid System's API
         tgs = TerrainGridSystem.instance;
-        MakeDAG();
         Generate();
         DisplayCells();
     }
-
-    private void MakeDAG()
-    {
-
-    }
-
     void Generate()
     {
         Init();
@@ -116,8 +84,7 @@ public class WFCGenerator : MonoBehaviour
         patternList             = new List<List<PatternCell>>();
         inputCellList           = new List<int>();
         uncollapsedNeighbors    = new List<int>();
-        DAG                     = new Node[tgs.territories.Count];
-        TerritoryNodes          = new Node[tgs.territories.Count];
+        territoryNodes          = new Node[tgs.territories.Count];
     }
 
     private void Analyze()
@@ -126,8 +93,6 @@ public class WFCGenerator : MonoBehaviour
 
         LinkTerritoriesToDAG(ReadInput(layers.DAG));
 
-        DestroyAllTiles();
-
         CreatePatterns();
 
         CalculateAdjacencyMatrices();
@@ -135,6 +100,21 @@ public class WFCGenerator : MonoBehaviour
         UpdateUncollapsedNeighbors();
 
         if (debug) DebugUncollapsedNeighbors();
+
+        if (removeInputTiles) InitStartCell();
+
+        DestroyAllTiles(ReadInput(layers.terrain));
+    }
+
+    private void InitStartCell()
+    {
+        foreach (var cell in tgs.cells)
+        {
+            cell.tileID = -1;
+        }
+        uncollapsedNeighbors.Clear();
+        uncollapsedNeighbors.Add(startCell);
+        tgs.cells[startCell].possiblePatterns = patternList;
     }
 
     private void LinkTerritoriesToDAG(GameObject dag)
@@ -144,79 +124,50 @@ public class WFCGenerator : MonoBehaviour
         // fill TerritoryNodes
         for (int i = 0; i < tgs.territories.Count; i++)
         {
-            TerritoryNodes[i] = SelectBiomeNode(dag);
+            Node root = dag.GetComponent<Node>();
+            territoryNodes[i] = FillDAG(root, dag);
+            Debug.Log(territoryNodes[i].biome);
         }
     }
 
-    private Node SelectBiomeNode(GameObject node)
+    private Node FillDAG(Node parentNode, GameObject dag)
     {
-        if (node.GetComponent<Node>().hasLeaves)
+        if (parentNode.hasLeaves)
         {
-            return node.GetComponent<Node>();
+            return parentNode;
         }
 
         float rng = UnityEngine.Random.Range(0.0f, 1.0f);
         float lastWeight = 0.0f;
-        for (int i = 0; i < node.transform.childCount; i++)
+        for (int i = 0; i < dag.transform.childCount; i++)
         {
-            GameObject child = node.transform.GetChild(i).gameObject;
+            GameObject child = dag.transform.GetChild(i).gameObject;
             float childWeight = child.GetComponent<Node>().weight + lastWeight;
             if (rng < childWeight)
             {
-                return child.GetComponent<Node>();
+                Node node = child.GetComponent<Node>();
+                node.SetChildren(child);
+                return FillDAG(node, child);
             }
             lastWeight = childWeight;
         }
-        return null;
+
+        return parentNode;
     }
 
-    /*
-    private void LinkDAGs(GameObject dag)
+    private void DestroyAllTiles(GameObject terrain)
     {
-        //TODO check if DAG is valid
-
-        // link dags to territories/regions/biomes
-        // result: DAG[ID] contains the node with tile prefabs as childs of territory <ID>
-        foreach (var territory in tgs.territories)
+        foreach (var go in GameObject.FindGameObjectsWithTag("tile"))
         {
-            int ID = tgs.TerritoryGetIndex(territory);
-            FindLeafBiome(ID, dag.GetComponent<Node>());
-        }
-    }
-
-    private void FindLeafBiome(int ID, Node node)
-    {
-        if (node.isLeaf) { return; }
-
-        Node childNode;
-        if (!SelectChild(node, out childNode))
-        {
-            return;
-        }
-        if (childNode.GetComponent<Node>() != null)
-        {
-            DAG[ID] = childNode.GetComponent<Node>();
-            FindLeafBiome(ID, DAG[ID]);
-            return;
-        }
-    }
-
-    private bool SelectChild(Node node, out Node childNode)
-    {
-        if (node.GetComponent<Node>().children.Length <= 0) {
-            childNode = null;
-            return false;
-        }
-        childNode = node.GetComponent<Node>().children[0].node.GetComponent<Node>();
-        // TODO
-        return true;
-    }
-    */
-
-    private void DestroyAllTiles()
-    {
-        foreach (var go in GameObject.FindGameObjectsWithTag("tile")) {
             go.SetActive(false);
+        }
+
+        for (int child = 0; child < terrain.transform.childCount; child++)
+        {
+            if (terrain.transform.GetChild(child).gameObject.tag == "tile")
+            {
+                terrain.transform.GetChild(child).gameObject.SetActive(false);
+            }
         }
     }
 
@@ -305,12 +256,10 @@ public class WFCGenerator : MonoBehaviour
             if (patCell.tileID != -1)
             {
                 result.Add(patCell);
-            } else
+            }
+            else if (!uncollapsedNeighbors.Contains(cellID))
             {
-                if (!uncollapsedNeighbors.Contains(cellID))
-                {
-                    uncollapsedNeighbors.Add(cellID);
-                }
+                uncollapsedNeighbors.Add(cellID);
             }
         }
         return result;
@@ -336,13 +285,13 @@ public class WFCGenerator : MonoBehaviour
 
     private void UpdateUncollapsedNeighbors()
     {
-        foreach (var neighbor in uncollapsedNeighbors)
+        foreach (var neighborCell in uncollapsedNeighbors)
         {
-            foreach (var pattern in patternList)
+            for (int i = 0; i < patternList.Count; i++)
             {
-                if (!PatternFitsHere(neighbor, pattern))
+                if (!PatternFitsHere(neighborCell, patternList[i]))
                 {
-                    tgs.cells[neighbor].possiblePatterns.Remove(pattern);
+                    tgs.cells[neighborCell].possiblePatterns.Remove(patternList[i]);
                 }
             }
         }
@@ -386,7 +335,7 @@ public class WFCGenerator : MonoBehaviour
     {
         Choose();
 
-        Collapse();
+        Collapse2();
     }
 
     private void Propagate()
@@ -400,7 +349,6 @@ public class WFCGenerator : MonoBehaviour
             }
         }
 
-        //remove tile options for this new neighbors
         UpdateUncollapsedNeighbors(); //TODO make it recursive
     }
 
@@ -410,6 +358,7 @@ public class WFCGenerator : MonoBehaviour
         if (uncollapsedNeighbors.Count == 0)
         {
             currentCell = -1;
+            return;
         }
         int cell = uncollapsedNeighbors[0];
         uncollapsedNeighbors.RemoveAt(0);
@@ -423,11 +372,76 @@ public class WFCGenerator : MonoBehaviour
             Debug.Log("no uncollapsed Cells left");
         }
 
+        // determine overlap of tgs.cells[currentCell].possiblePatterns with children of current biome node
+        // determine current biome node
+        Node currentBiomeNode = territoryNodes[tgs.CellGetTerritoryIndex(currentCell)];
+
+        // fill biome tile list
+        List<int> biomeTileIDs = new List<int>();
+        for (int i = 0; i < currentBiomeNode.transform.childCount; i++)
+        {
+            biomeTileIDs.Add(GetTileID(currentBiomeNode.transform.GetChild(i).gameObject));
+        }
+
+        // calculate list overlap
+        List<int> tileIDs = new List<int>();
+        foreach (var pattern in tgs.cells[currentCell].possiblePatterns)
+        {
+            if (biomeTileIDs.Contains(pattern[6].tileID))
+            {
+                tileIDs.Add(pattern[6].tileID);
+            }
+        }
+
         // choose one of the possible patterns randomly
         // TODO: choose based on DAG weights
-        int index = UnityEngine.Random.Range(0, tgs.cells[currentCell].possiblePatterns.Count);
-        if (index < 0 || index >= tgs.cells[currentCell].possiblePatterns.Count) return;
-        tgs.cells[currentCell].tileID = tgs.cells[currentCell].possiblePatterns[index][6].tileID;
+        int index = tileIDs[UnityEngine.Random.Range(0, tileIDs.Count)];
+        if ((index < 0) || (index > uniqueTileList.Count - 1)) { Debug.Log("index is wrong"); return; }
+        /*
+        Debug.Log("index:             " + index);
+        Debug.Log("biomeTileIDs size: " + biomeTileIDs.Count);
+        Debug.Log("tileIDs size:      " + tileIDs.Count);
+        Debug.Log("possible size:     " + tgs.cells[currentCell].possiblePatterns.Count);
+        */
+        tgs.cells[currentCell].tileID = uniqueTileList[index];
+    }
+
+    private void Collapse2()
+    {
+        if (currentCell == -1)
+        {
+            Debug.Log("no uncollapsed Cells left");
+        }
+
+        tgs.cells[currentCell].tileID = 1;
+
+
+        // determine overlap of tgs.cells[currentCell].possiblePatterns with children of current biome node
+        // determine current biome node
+        Node currentBiomeNode = territoryNodes[tgs.CellGetTerritoryIndex(currentCell)];
+
+        // fill biome tile list
+        List<int> biomeTileIDs = new List<int>();
+        for (int i = 0; i < currentBiomeNode.transform.childCount; i++)
+        {
+            biomeTileIDs.Add(GetTileID(currentBiomeNode.transform.GetChild(i).gameObject));
+        }
+
+        List<int> possibleTileIDs = new List<int>();
+        foreach (var pattern in tgs.cells[currentCell].possiblePatterns)
+        {
+            if (biomeTileIDs.Contains(pattern[6].tileID)) {
+                possibleTileIDs.Add(pattern[6].tileID);
+            }
+        }
+
+        if (possibleTileIDs.Count <= 0)
+        {
+            Debug.Log("sheit");
+            return;
+        }
+        int chosenID = possibleTileIDs[UnityEngine.Random.Range(0, possibleTileIDs.Count)];
+        tgs.cells[currentCell].tileID = chosenID;
     }
 
     // TODO: embedd this in the chunk system to only display cells inside render distance
