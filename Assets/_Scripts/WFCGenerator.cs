@@ -335,7 +335,7 @@ public class WFCGenerator : MonoBehaviour
     {
         Choose();
 
-        Collapse2();
+        Collapse();
     }
 
     private void Propagate()
@@ -366,47 +366,6 @@ public class WFCGenerator : MonoBehaviour
     }
 
     private void Collapse()
-    {
-        if (currentCell == -1)
-        {
-            Debug.Log("no uncollapsed Cells left");
-        }
-
-        // determine overlap of tgs.cells[currentCell].possiblePatterns with children of current biome node
-        // determine current biome node
-        Node currentBiomeNode = territoryNodes[tgs.CellGetTerritoryIndex(currentCell)];
-
-        // fill biome tile list
-        List<int> biomeTileIDs = new List<int>();
-        for (int i = 0; i < currentBiomeNode.transform.childCount; i++)
-        {
-            biomeTileIDs.Add(GetTileID(currentBiomeNode.transform.GetChild(i).gameObject));
-        }
-
-        // calculate list overlap
-        List<int> tileIDs = new List<int>();
-        foreach (var pattern in tgs.cells[currentCell].possiblePatterns)
-        {
-            if (biomeTileIDs.Contains(pattern[6].tileID))
-            {
-                tileIDs.Add(pattern[6].tileID);
-            }
-        }
-
-        // choose one of the possible patterns randomly
-        // TODO: choose based on DAG weights
-        int index = tileIDs[UnityEngine.Random.Range(0, tileIDs.Count)];
-        if ((index < 0) || (index > uniqueTileList.Count - 1)) { Debug.Log("index is wrong"); return; }
-        /*
-        Debug.Log("index:             " + index);
-        Debug.Log("biomeTileIDs size: " + biomeTileIDs.Count);
-        Debug.Log("tileIDs size:      " + tileIDs.Count);
-        Debug.Log("possible size:     " + tgs.cells[currentCell].possiblePatterns.Count);
-        */
-        tgs.cells[currentCell].tileID = uniqueTileList[index];
-    }
-
-    private void Collapse2()
     {
         if (currentCell == -1)
         {
