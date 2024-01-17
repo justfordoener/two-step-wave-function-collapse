@@ -10,16 +10,62 @@ public struct PatternCell
     public int tileID;
 }
 
-public enum TREE_TYPE
+public struct Pattern
 {
-    Leaf, Node
-}
+    public int center;
+    public int topRight;
+    public int right;
+    public int bottomRight;
+    public int bottomLeft;
+    public int left;
+    public int topLeft;
 
-public struct Tree
-{
-    public List<Tree> children;
-    public TREE_TYPE type;
-    public double weight;
+    public bool Equals(int a, int b)
+    {
+        if (a == -1 || b == -1 || a == b)
+        {
+            return true;
+        }
+        return false;
+    }
+    public bool PatternMatch(Pattern toMatch)
+    {
+        if (center == toMatch.center
+            && Equals(topRight, toMatch.topRight)
+            && Equals(right, toMatch.right)
+            && Equals(bottomRight, toMatch.bottomRight)
+            && Equals(bottomLeft, toMatch.bottomLeft)
+            && Equals(left, toMatch.left)
+            && Equals(topLeft, toMatch.topLeft))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    public bool PatternMatchRotation(Pattern toMatch)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            if (PatternMatch(toMatch))
+            {
+                return true;
+            }
+            RotateMeClockwise();
+        }
+        return false;
+    }
+
+    public void RotateMeClockwise()
+    {
+        int oldTopRight = topRight;
+        topRight = topLeft;
+        topLeft = left;
+        left = bottomLeft;
+        bottomLeft = bottomRight;
+        bottomRight = right;
+        right = oldTopRight;
+    }
 }
 
 [System.Serializable]
@@ -32,23 +78,29 @@ public struct LayerFields
 
 public class WFCGenerator : MonoBehaviour
 {
-    public const int HEXAGONAL_DIRECTIONS = 6;
+    public const int                    HEXAGONAL_DIRECTIONS = 6;
+    [SerializeField] LayerFields        layers;
+    [SerializeField] GameObject[]       tiles = null;    
+    [SerializeField] int                repeats = 100;    
+    [SerializeField] bool               debug = false;
+    [SerializeField] bool               removeInputTiles = false;
+    [SerializeField] int                startCell = 525;
+    TerrainGridSystem                   tgs;
+    bool[][][]                          adjacencyMatrices;
+    int                                 currentCell;
+    SortedList<int, int>                uncollapsedCells;     // <cells[cellID].possiblePatterns.size, cellID>
+    Node[]                              territoryDAGs;        
+    List<Pattern>                       patterns;             
+    List<int>                           inputCells;           
+    List<int>                           tileIDs;              // according to GameObject[] tiles      
 
-    [SerializeField] LayerFields layers;
-    [SerializeField] GameObject[] tiles = null;    
-    [SerializeField] int repeats = 100;    
-    [SerializeField] bool debug = false;
-    [SerializeField] bool removeInputTiles = false;
-    [SerializeField] int startCell = 525;
-    [SerializeField] Node[] territoryNodes;
 
-    TerrainGridSystem tgs;
-    List<List<PatternCell>> patternList;
-    List<int> uniqueTileList;
-    List<int> inputCellList;
-    List<int> uncollapsedNeighbors;
-    bool[][][] adjacencyMatrices;
-    int currentCell;
+    [SerializeField] Node[] territoryNodes;         //TODO: remove
+    List<List<PatternCell>> patternList;            //TODO: remove
+    List<int> uniqueTileList;                       //TODO: remove
+    List<int> inputCellList;                        //TODO: remove
+    List<int> uncollapsedNeighbors;                 //TODO: remove
+
 
     void Start()
     {
@@ -57,6 +109,7 @@ public class WFCGenerator : MonoBehaviour
         Generate();
         DisplayCells();
     }
+
     void Generate()
     {
         Init();

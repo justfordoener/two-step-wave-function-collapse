@@ -16,8 +16,8 @@ namespace TGS
 
     public partial class Cell : AdminEntity
     {
-        public int tileID = 0;
+        public int tileID = -1;
 
-        public List<List<PatternCell> > possiblePatterns;
+        public List<List<PatternCell>> possiblePatterns;
     }
 }
