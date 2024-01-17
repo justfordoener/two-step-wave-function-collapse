@@ -130,12 +130,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: hasLeaves
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
       propertyPath: tiles.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: lowestAbstraction
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
       propertyPath: children.Array.size
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
+      propertyPath: isLowestAbstraction
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2966482918127910650, guid: 1cfddaa5a8a08d745b38a02a49f68547, type: 3}
       propertyPath: children.Array.data[0]

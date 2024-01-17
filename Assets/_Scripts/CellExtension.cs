@@ -18,6 +18,6 @@ namespace TGS
     {
         public int tileID = -1;
 
-        public List<List<PatternCell>> possiblePatterns;
+        public List<Pattern> possiblePatterns;
     }
 }
