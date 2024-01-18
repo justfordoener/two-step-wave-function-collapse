@@ -146,7 +146,6 @@ public struct LayerFields
 public class WFCGenerator : MonoBehaviour
 {
     public const int                    HEXAGONAL_DIRECTIONS = 6;
-    [SerializeField] Texture2D          cellStackTexture;
     [SerializeField] LayerFields        layers;
     [SerializeField] GameObject[]       tiles = null;    
     [SerializeField] int                repeats = 100;    
@@ -191,7 +190,7 @@ public class WFCGenerator : MonoBehaviour
     {
         foreach (var cellID in stackCellIDs)
         {
-            tgs.CellFadeOut(cellID, UnityEngine.Color.green, 1);
+            tgs.CellFadeOut(tgs.cells[cellID], UnityEngine.Color.green, 0.2f);
         }
     }
 
@@ -201,6 +200,7 @@ public class WFCGenerator : MonoBehaviour
         GameObject go = Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
         go.transform.SetParent(terrain.transform);
     }
+
 
     void Generate()
     {
@@ -235,7 +235,6 @@ public class WFCGenerator : MonoBehaviour
     private void Init()
     {
         tgs                     = TerrainGridSystem.instance;
-        tgs.canvasTexture       = cellStackTexture;
         tileIDs                 = InitTileIDs();
         patterns                = new List<Pattern>();
         inputCells              = new List<int>();
@@ -346,9 +345,6 @@ public class WFCGenerator : MonoBehaviour
 
     private void CalculateAdjacencyMatrices()
     {
-
-
-
         int n = tileIDs.Count;
         adjacencyMatrices = CreateJaggedArray<bool[][][]>(6, n, n);
         for (int i = 0; i < n; i++)
