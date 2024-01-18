@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using TGS;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -136,7 +137,8 @@ public struct Pattern
 [System.Serializable]
 public struct LayerFields
 {
-    public int terrain;
+    public int generatedTerrain;
+    public int inputTerrain;
     public int DAG;
 }
 
@@ -144,13 +146,15 @@ public struct LayerFields
 public class WFCGenerator : MonoBehaviour
 {
     public const int                    HEXAGONAL_DIRECTIONS = 6;
+    [SerializeField] Texture2D          cellStackTexture;
     [SerializeField] LayerFields        layers;
     [SerializeField] GameObject[]       tiles = null;    
     [SerializeField] int                repeats = 100;    
     [SerializeField] bool               debug = false;
-    [SerializeField] int                startCell = 525;
+    [SerializeField] int                startCell = 525;        //TODO: set to center of grid
     TerrainGridSystem                   tgs;
     bool[][][]                          adjacencyMatrices;
+    bool[][]                            isAdjacentTo;
     int                                 currentCell;
     List<int>                           inputCells;
     Node[]                              territoryDAGs;
@@ -163,9 +167,40 @@ public class WFCGenerator : MonoBehaviour
     {
         // Get a reference to Terrain Grid System's API
         Generate();
-        DisplayCells();
+        DisplayCells(ReadInput(layers.generatedTerrain));
     }
 
+    private void Update()
+    {
+        if (Input.GetKey(KeyCode.Space)) {
+            Observe();
+            Propagate();
+            DisplayNewCell(ReadInput(layers.generatedTerrain));
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftControl))
+        {
+            Observe();
+            Propagate();
+            VisualizeStack();
+            DisplayNewCell(ReadInput(layers.generatedTerrain));
+        }
+    }
+
+    private void VisualizeStack()
+    {
+        foreach (var cellID in stackCellIDs)
+        {
+            tgs.CellFadeOut(cellID, UnityEngine.Color.green, 1);
+        }
+    }
+
+    private void DisplayNewCell(GameObject terrain)
+    {
+        Cell cell = tgs.cells[currentCell]; 
+        GameObject go = Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
+        go.transform.SetParent(terrain.transform);
+    }
 
     void Generate()
     {
@@ -184,13 +219,14 @@ public class WFCGenerator : MonoBehaviour
     }
 
     // TODO: embedd this in the chunk system to only display cells inside render distance
-    void DisplayCells()
+    void DisplayCells(GameObject terrain)
     {
         foreach (var cell in tgs.cells)
         {
             if (cell.tileID != -1)
             {
-                Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
+                GameObject go = Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
+                go.transform.SetParent(terrain.transform);
             }
         }
     }
@@ -199,6 +235,7 @@ public class WFCGenerator : MonoBehaviour
     private void Init()
     {
         tgs                     = TerrainGridSystem.instance;
+        tgs.canvasTexture       = cellStackTexture;
         tileIDs                 = InitTileIDs();
         patterns                = new List<Pattern>();
         inputCells              = new List<int>();
@@ -219,7 +256,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void Analyze()
     {
-        LinkInputMapToGrid(ReadInput(layers.terrain));
+        LinkInputMapToGrid(ReadInput(layers.inputTerrain));
 
         LinkDAGToTerritories(ReadInput(layers.DAG));
 
@@ -227,7 +264,7 @@ public class WFCGenerator : MonoBehaviour
 
         CalculateAdjacencyMatrices();
 
-        CleanUpGrid(ReadInput(layers.terrain));
+        CleanUpGrid(ReadInput(layers.inputTerrain));
 
         DebugAnalyzeStep();
     }
@@ -309,6 +346,9 @@ public class WFCGenerator : MonoBehaviour
 
     private void CalculateAdjacencyMatrices()
     {
+
+
+
         int n = tileIDs.Count;
         adjacencyMatrices = CreateJaggedArray<bool[][][]>(6, n, n);
         for (int i = 0; i < n; i++)
@@ -378,6 +418,8 @@ public class WFCGenerator : MonoBehaviour
         Choose();
 
         Collapse();
+
+        PopStack();
     }
 
     private void Choose()
@@ -391,7 +433,15 @@ public class WFCGenerator : MonoBehaviour
         }
 
         // TODO: find most constrained cell, instead of first uncollapsed cell
-        currentCell = stackCellIDs[0];        
+        for(int i = 0; i < stackCellIDs.Count; i++)
+        {
+            if (tgs.cells[stackCellIDs[i]].tileID == -1)
+            {
+                currentCell = stackCellIDs[0];
+                break;
+            }
+            stackCellIDs.RemoveAt(i);
+        }     
     }
 
     private void Collapse()
@@ -424,19 +474,22 @@ public class WFCGenerator : MonoBehaviour
             }
         }
 
-        string line = "postile: ";
+        string line = "possible tiles: ";
         foreach (var tile in possibleTileIDs)
         {
-            line += tile.ToString();
+            line += tile.ToString() + ",";
         }
         Debug.Log(line);
+
         // set current cells tileID (if possible)
         if (possibleTileIDs.Count <= 0)
         {
             Debug.LogError("current Cell has no possible tiles");
+            tgs.cells[currentCell].tileID = biomeTileIDs[currentCell % biomeTileIDs.Count];
             return;
         }
         tgs.cells[currentCell].tileID = possibleTileIDs[UnityEngine.Random.Range(0, possibleTileIDs.Count)];
+        Debug.Log("tile placed: " + tgs.cells[currentCell].tileID.ToString() + " on current cell: " + currentCell.ToString());
     }
 
 
@@ -445,17 +498,16 @@ public class WFCGenerator : MonoBehaviour
         AddNewNeighbours();
 
         UpdateUncollapsedNeighboursPatterns(); //TODO make it recursive
-
-        PopStack();
     }
 
     private void AddNewNeighbours()
     {
-        foreach (var neighbor in tgs.CellGetNeighbours(tgs.cells[currentCell]))
+        foreach (var neighborCell in tgs.CellGetNeighbours(tgs.cells[currentCell]))
         {
-            if (!stackCellIDs.Contains(tgs.CellGetIndex(neighbor)))
+            int neighborID = tgs.CellGetIndex(neighborCell);
+            if (!stackCellIDs.Contains(neighborID) && tgs.cells[neighborID].tileID == -1)
             {
-                stackCellIDs.Add(tgs.CellGetIndex(neighbor));
+                stackCellIDs.Add(neighborID);
             }
         }
     }
@@ -486,11 +538,18 @@ public class WFCGenerator : MonoBehaviour
                 }
             }
         }
+        Debug.Log("cell stack count: " + stackCellIDs.Count);
+        string stacktiles = "stack tile IDs: ";
+        for (var i = 0; i < stackCellIDs.Count; i++)
+        {
+            stacktiles += tgs.cells[stackCellIDs[i]].tileID.ToString();
+        }
+        Debug.Log(stacktiles);
     }
 
     private void PopStack()
     {
-        stackCellIDs.RemoveAt(0);
+        stackCellIDs.Remove(currentCell);
     }
 
     private bool CheckAdjacencyAB(int tileA, int tileB)
@@ -498,18 +557,6 @@ public class WFCGenerator : MonoBehaviour
         for (int i = 0; i < adjacencyMatrices.Length; i++)
         {
             if (adjacencyMatrices[i][tileIDs.IndexOf(tileA)][tileIDs.IndexOf(tileB)])
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private bool CheckAdjacencyMatrix(int cellTileID, int patternCenterTileID)
-    {
-        for (int i = 0; i < adjacencyMatrices.Length; i++)
-        {
-            if (adjacencyMatrices[i][tileIDs.IndexOf(cellTileID)][tileIDs.IndexOf(patternCenterTileID)])
             {
                 return true;
             }
@@ -543,6 +590,13 @@ public class WFCGenerator : MonoBehaviour
         }
         return false;
     }
+
+    private bool GetAllNeighbours(out List<int> neighbours)
+    {
+
+        neighbours = new List<int>();
+        return false;
+    }
     
     private int GetTileID(GameObject gameObject)
     {
@@ -552,8 +606,8 @@ public class WFCGenerator : MonoBehaviour
         }
         catch
         {
-            Debug.Log("Error! Prefab naming convention is broken!" + gameObject.name);
-            return -1;
+            Debug.LogError("Error! Prefab naming convention is broken!" + gameObject.name);
+            return 0;
         }
     }
 
