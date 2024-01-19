@@ -21,7 +21,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3223387360093678576, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: weight
-      value: 0.5
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 3730421276085839034, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: weight
@@ -41,7 +41,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6837615006243153489, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: weight
-      value: 0.1
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 7007230895399757716, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: m_RootOrder
@@ -89,7 +89,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7325300138032656823, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: weight
-      value: 0.4
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7725415012562052036, guid: 7785b1fe2cc96034c8938c792791cf5b, type: 3}
       propertyPath: weight
@@ -118,11 +118,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3344030462474621106, guid: ca08753bfe1e3c94caab0ca9d220a912, type: 3}
       propertyPath: weight
-      value: 0.1
+      value: 0.7
       objectReference: {fileID: 0}
     - target: {fileID: 3863652654822598805, guid: ca08753bfe1e3c94caab0ca9d220a912, type: 3}
       propertyPath: weight
-      value: 0.9
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7949845006901738847, guid: ca08753bfe1e3c94caab0ca9d220a912, type: 3}
       propertyPath: m_RootOrder

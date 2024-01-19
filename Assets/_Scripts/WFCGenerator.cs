@@ -208,7 +208,7 @@ public class WFCGenerator : MonoBehaviour
         {
             Observe();
             Propagate();
-            //VisualizeStack();
+            VisualizeStack();
             DisplayNewCell(ReadInput(layers.generatedTerrain));
         }
     }
@@ -223,8 +223,9 @@ public class WFCGenerator : MonoBehaviour
 
     private void DisplayNewCell(GameObject terrain)
     {
-        Cell cell = tgs.cells[currentCellID]; 
-        GameObject go = Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
+        Cell cell = tgs.cells[currentCellID];
+        Debug.Log(" AAAAAAAAAAAA" + cell.tileID);
+        GameObject go = Instantiate(tiles[cell.tileID], tgs.CellGetPosition(cell, true), Quaternion.identity);
         go.transform.SetParent(terrain.transform);
     }
 
@@ -267,7 +268,7 @@ public class WFCGenerator : MonoBehaviour
         inputCells              = new List<int>();
         stackCellIDs            = new List<int>();
         territoryDAGs           = new Node[tgs.territories.Count];
-
+        Debug.Log(territoryDAGs.Length);
 
         tgs.OnCellClick += Tgs_OnCellClick;
     }
@@ -399,6 +400,12 @@ public class WFCGenerator : MonoBehaviour
         foreach (var cell in tgs.cells)
         {
             cell.possiblePatterns = new List<Pattern>();
+            int territoryIndex = tgs.CellGetTerritoryIndex(cell.index);
+            if (territoryIndex == -1)
+            {
+                Debug.LogError("cell has no territory");
+                tgs.CellFadeOut(cell.index, UnityEngine.Color.red, 0.2f);
+            }
             List<Node> currentBiomeTiles = territoryDAGs[tgs.CellGetTerritoryIndex(cell.index)].children;
             List<int> biomeTileIDs = new List<int>();
             for (int i = 0; i < currentBiomeTiles.Count; i++)
@@ -459,21 +466,34 @@ public class WFCGenerator : MonoBehaviour
 
         // TODO: outsource this
         // determine overlap of tgs.cells[currentCell].possiblePatterns with children of current biome node
+
         // 1. determine current biome node
-        List<Node> currentBiomeTiles = territoryDAGs[tgs.CellGetTerritoryIndex(currentCellID)].children;
+        List<Node> currentBiomeTiles = new List<Node>();
+        float weightSum = 0;
+        for (int i = 0; i < territoryDAGs[tgs.CellGetTerritoryIndex(currentCellID)].gameObject.transform.childCount; i++)
+        {
+            currentBiomeTiles.Add(territoryDAGs[tgs.CellGetTerritoryIndex(currentCellID)].gameObject.transform.GetChild(i).gameObject.GetComponent<Node>());
+        }
         List<int> biomeTileIDs = new List<int>();
         for (int i = 0; i < currentBiomeTiles.Count; i++)
         {
-            biomeTileIDs.Add(GetTileID(currentBiomeTiles[i].gameObject));
+            biomeTileIDs.Add(GetTileID(currentBiomeTiles[i].gameObject)); // TODO optimize?
         }
 
         // 3. overlap cell's possibleTileIDs with biomeTileIDs
         List<int> possibleTileIDs = new List<int>();
+        List<Node> possibleTiles = new List<Node>();
         foreach (var pattern in tgs.cells[currentCellID].possiblePatterns)
         {
             if (biomeTileIDs.Contains(pattern.center))
             {
-                possibleTileIDs.Add(pattern.center);
+                if (!possibleTileIDs.Contains(pattern.center))
+                {
+                    Node n = currentBiomeTiles[biomeTileIDs.IndexOf(pattern.center)];
+                    possibleTileIDs.Add(pattern.center);
+                    possibleTiles.Add(n);
+                    weightSum += n.weight;
+                }
             }
         }
 
@@ -488,12 +508,24 @@ public class WFCGenerator : MonoBehaviour
         if (possibleTileIDs.Count <= 0)
         {
             Debug.LogError("current Cell has no possible tiles");
-            tgs.cells[currentCellID].tileID = biomeTileIDs[currentCellID % biomeTileIDs.Count];
+            tgs.cells[currentCellID].tileID = biomeTileIDs[0];          // set biome standard tile to prevent holes
             return;
         } else
         {
-            tgs.cells[currentCellID].tileID = possibleTileIDs[UnityEngine.Random.Range(0, possibleTileIDs.Count)];
-            //Debug.Log("tile placed: " + tgs.cells[currentCellID].tileID.ToString() + " on current cell: " + currentCellID.ToString());
+            float rng = UnityEngine.Random.Range(0.0f, weightSum);
+            float lastWeight = 0.0f;
+            for (int i = 0; i < possibleTiles.Count; i++)
+            {
+                float childWeight = possibleTiles[i].weight + lastWeight;
+                if (rng < childWeight)
+                {
+                    tgs.cells[currentCellID].tileID = possibleTileIDs[i];
+                    //Debug.Log("place tile with ID " + possibleTileIDs[i]);
+                    break;
+                }
+                lastWeight = childWeight;
+            }
+            Debug.Log("possible tiles count: " + possibleTileIDs.Count + ", rng:" + rng + ", weighted sum: " + weightSum);
         }
     }
 
@@ -539,7 +571,7 @@ public class WFCGenerator : MonoBehaviour
             Pattern currentActualPattern;
             MakeFullPattern(neighbourCellID, out currentActualPattern);
 
-            DebugPattern(currentActualPattern, "actual pattern: ");
+            //DebugPattern(currentActualPattern, "actual pattern: ");
 
             List<Pattern> currentPossiblePatterns = tgs.cells[neighbourCellID].possiblePatterns;
             // remove all possible patterns that don't match with the actual pattern
@@ -547,7 +579,7 @@ public class WFCGenerator : MonoBehaviour
             {
                 if (!currentActualPattern.MatchesRotation(currentPossiblePatterns[i]))
                 {
-                    DebugPattern(currentPossiblePatterns[i], "removed pattern " + i + ": ");
+                    //DebugPattern(currentPossiblePatterns[i], "removed pattern " + i + ": ");
                     tgs.cells[neighbourCellID].possiblePatterns.Remove(currentPossiblePatterns[i]);
                     i--;
                 }
@@ -655,7 +687,7 @@ public class WFCGenerator : MonoBehaviour
         // pattern
         foreach (var pattern in patterns)
         {
-            Debug.Log("currentPattern: "   + pattern.center
+            Debug.Log("pattern:  "   + pattern.center
                                      + pattern.topRight
                                      + pattern.right
                                      + pattern.bottomRight
