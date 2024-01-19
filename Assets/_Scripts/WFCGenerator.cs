@@ -30,14 +30,26 @@ public struct Pattern
     public Pattern(int c, List<int> neighborTiles)
     {
         this.center = c;
-        this.topRight = neighborTiles[4];
-        this.right = neighborTiles[2];
-        this.bottomRight = neighborTiles[1];
-        this.bottomLeft = neighborTiles[0];
-        this.left = neighborTiles[3];
+        this.topRight = neighborTiles[0];
+        this.right = neighborTiles[1];
+        this.bottomRight = neighborTiles[2];
+        this.bottomLeft = neighborTiles[3];
+        this.left = neighborTiles[4];
         this.topLeft = neighborTiles[5];
     }
 
+    public override string ToString()
+    {
+        string result = "Pattern " +
+                        "center: " + this.center +
+                        "tr " + this.topRight +
+                        "r" + this.right +
+                        "br" + this.bottomRight +
+                        "bl" + this.bottomLeft +
+                        "l" + this.left +
+                        "tl" + this.topLeft;
+        return result;
+    }
     public bool IsFull()
     {
         if (center != -1
@@ -76,15 +88,30 @@ public struct Pattern
         }
         return false;
     }
+
+    public bool MatchesRotation(Pattern toMatch)
+    {
+        Pattern thisPattern = new Pattern(this.center, this.topRight, this.right, this.bottomRight, this.bottomLeft, this.left, this.topLeft);
+        for (int i = 0; i < 6; i++)
+        {
+            if (thisPattern.PatternMatch(toMatch))
+            {
+                return true;
+            }
+            thisPattern.RotateMeClockwise(out thisPattern);
+        }
+        return false;
+    }
+
     public bool PatternMatch(Pattern toMatch)
     {
-        if (center == toMatch.center
-            && Equals(topRight, toMatch.topRight)
-            && Equals(right, toMatch.right)
-            && Equals(bottomRight, toMatch.bottomRight)
-            && Equals(bottomLeft, toMatch.bottomLeft)
-            && Equals(left, toMatch.left)
-            && Equals(topLeft, toMatch.topLeft))
+        if (   Equals(center,       toMatch.center)
+            && Equals(topRight,     toMatch.topRight)
+            && Equals(right,        toMatch.right)
+            && Equals(bottomRight,  toMatch.bottomRight)
+            && Equals(bottomLeft,   toMatch.bottomLeft)
+            && Equals(left,         toMatch.left)
+            && Equals(topLeft,      toMatch.topLeft))
         {
             return true;
         }
@@ -154,7 +181,7 @@ public class WFCGenerator : MonoBehaviour
     TerrainGridSystem                   tgs;
     bool[][][]                          adjacencyMatrices;
     bool[][]                            isAdjacentTo;
-    int                                 currentCell;
+    int                                 currentCellID;
     List<int>                           inputCells;
     Node[]                              territoryDAGs;
     List<Pattern>                       patterns;              
@@ -181,7 +208,7 @@ public class WFCGenerator : MonoBehaviour
         {
             Observe();
             Propagate();
-            VisualizeStack();
+            //VisualizeStack();
             DisplayNewCell(ReadInput(layers.generatedTerrain));
         }
     }
@@ -196,7 +223,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void DisplayNewCell(GameObject terrain)
     {
-        Cell cell = tgs.cells[currentCell]; 
+        Cell cell = tgs.cells[currentCellID]; 
         GameObject go = Instantiate(tiles[tileIDs.IndexOf(cell.tileID)], tgs.CellGetPosition(cell, true), Quaternion.identity);
         go.transform.SetParent(terrain.transform);
     }
@@ -204,7 +231,7 @@ public class WFCGenerator : MonoBehaviour
 
     void Generate()
     {
-        Init();
+        InitGenerator();
         Analyze();
         InitGrid();
 
@@ -232,7 +259,7 @@ public class WFCGenerator : MonoBehaviour
     }
 
 
-    private void Init()
+    private void InitGenerator()
     {
         tgs                     = TerrainGridSystem.instance;
         tileIDs                 = InitTileIDs();
@@ -240,6 +267,9 @@ public class WFCGenerator : MonoBehaviour
         inputCells              = new List<int>();
         stackCellIDs            = new List<int>();
         territoryDAGs           = new Node[tgs.territories.Count];
+
+
+        tgs.OnCellClick += Tgs_OnCellClick;
     }
 
     private List<int> InitTileIDs()
@@ -261,7 +291,7 @@ public class WFCGenerator : MonoBehaviour
 
         CreatePatterns();
 
-        CalculateAdjacencyMatrices();
+        //CalculateAdjacencyMatrices();
 
         CleanUpGrid(ReadInput(layers.inputTerrain));
 
@@ -335,42 +365,12 @@ public class WFCGenerator : MonoBehaviour
         foreach (var cell in inputCells)
         {
             Pattern pattern;
-            if (MakePattern(cell, out pattern))
+            if (MakeFullPattern(cell, out pattern))
             {
                 // TODO(?): check whether this pattern is already in patterns
                 patterns.Add(pattern);
             }
         }
-    }
-
-    private void CalculateAdjacencyMatrices()
-    {
-        int n = tileIDs.Count;
-        adjacencyMatrices = CreateJaggedArray<bool[][][]>(6, n, n);
-        for (int i = 0; i < n; i++)
-        {
-            for (int j = 0; j < n; j++)
-            {
-                adjacencyMatrices[0][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 1);//bottom left      -> tr
-                adjacencyMatrices[1][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 2);//bottom right     -> r
-                adjacencyMatrices[2][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 3);//right            -> br
-                adjacencyMatrices[3][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 4);//left             -> bl
-                adjacencyMatrices[4][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 5);//top right        -> l
-                adjacencyMatrices[5][i][j] = CheckAdjacency(tileIDs[i], tileIDs[j], 6);//top left         -> tl
-            }
-        }
-    }
-    // is there any pattern, where <neighborTile> is on <cellSide> of a pattern with <centerTile>?
-    private bool CheckAdjacency(int centerTileID, int neighborTileID, int cellSide)
-    {
-        foreach (var pattern in patterns)
-        {
-            if (pattern.getSide(cellSide) == neighborTileID && pattern.center == centerTileID)
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void CleanUpGrid(GameObject terrain)
@@ -389,13 +389,6 @@ public class WFCGenerator : MonoBehaviour
                 terrain.transform.GetChild(child).gameObject.SetActive(false);
             }
         }
-
-        // reset all cells tileID
-        foreach (var cell in tgs.cells)
-        {
-            cell.possiblePatterns = new List<Pattern>(patterns);
-            cell.tileID = -1;
-        }
     }
 
 
@@ -405,7 +398,21 @@ public class WFCGenerator : MonoBehaviour
         stackCellIDs.Add(startCell);
         foreach (var cell in tgs.cells)
         {
-            cell.possiblePatterns = patterns;
+            cell.possiblePatterns = new List<Pattern>();
+            List<Node> currentBiomeTiles = territoryDAGs[tgs.CellGetTerritoryIndex(cell.index)].children;
+            List<int> biomeTileIDs = new List<int>();
+            for (int i = 0; i < currentBiomeTiles.Count; i++)
+            {
+                biomeTileIDs.Add(GetTileID(currentBiomeTiles[i].gameObject));
+            }
+            foreach (var pattern in patterns)
+            {
+                if (biomeTileIDs.Contains(pattern.center))
+                {
+                    cell.possiblePatterns.Add(pattern);
+                }
+            }
+            cell.tileID = -1;
         }
     }
 
@@ -423,46 +430,46 @@ public class WFCGenerator : MonoBehaviour
         // return if stack is empty
         if (stackCellIDs.Count == 0)
         {
-            currentCell = -1;
-            Debug.Log("stack is empty");
+            currentCellID = -1;
+            Debug.LogError("stack is empty");
             return; 
         }
 
         // TODO: find most constrained cell, instead of first uncollapsed cell
         for(int i = 0; i < stackCellIDs.Count; i++)
         {
-            if (tgs.cells[stackCellIDs[i]].tileID == -1)
+            if (tgs.cells[stackCellIDs[i]].tileID == -1)    // TODO: this check should not be necessary
             {
-                currentCell = stackCellIDs[0];
-                break;
+                currentCellID = stackCellIDs[i];
+                return;
             }
-            stackCellIDs.RemoveAt(i);
-        }     
+        }
+
+        currentCellID = -1;
+        Debug.LogError("no free cell found");
     }
 
     private void Collapse()
     {
-        if (currentCell == -1)
+        if (currentCellID == -1)
         {
-            Debug.Log("no uncollapsed Cells left");
+            Debug.LogError("no uncollapsed Cells left");
             return;
         }
 
         // TODO: outsource this
         // determine overlap of tgs.cells[currentCell].possiblePatterns with children of current biome node
         // 1. determine current biome node
-        Node currentBiomeNode = territoryDAGs[tgs.CellGetTerritoryIndex(currentCell)];
-
-        // 2. fill biome tile list
+        List<Node> currentBiomeTiles = territoryDAGs[tgs.CellGetTerritoryIndex(currentCellID)].children;
         List<int> biomeTileIDs = new List<int>();
-        for (int i = 0; i < currentBiomeNode.transform.childCount; i++)
+        for (int i = 0; i < currentBiomeTiles.Count; i++)
         {
-            biomeTileIDs.Add(GetTileID(currentBiomeNode.transform.GetChild(i).gameObject));
+            biomeTileIDs.Add(GetTileID(currentBiomeTiles[i].gameObject));
         }
 
         // 3. overlap cell's possibleTileIDs with biomeTileIDs
         List<int> possibleTileIDs = new List<int>();
-        foreach (var pattern in tgs.cells[currentCell].possiblePatterns)
+        foreach (var pattern in tgs.cells[currentCellID].possiblePatterns)
         {
             if (biomeTileIDs.Contains(pattern.center))
             {
@@ -475,17 +482,19 @@ public class WFCGenerator : MonoBehaviour
         {
             line += tile.ToString() + ",";
         }
-        Debug.Log(line);
+        //Debug.Log(line);
 
         // set current cells tileID (if possible)
         if (possibleTileIDs.Count <= 0)
         {
             Debug.LogError("current Cell has no possible tiles");
-            tgs.cells[currentCell].tileID = biomeTileIDs[currentCell % biomeTileIDs.Count];
+            tgs.cells[currentCellID].tileID = biomeTileIDs[currentCellID % biomeTileIDs.Count];
             return;
+        } else
+        {
+            tgs.cells[currentCellID].tileID = possibleTileIDs[UnityEngine.Random.Range(0, possibleTileIDs.Count)];
+            //Debug.Log("tile placed: " + tgs.cells[currentCellID].tileID.ToString() + " on current cell: " + currentCellID.ToString());
         }
-        tgs.cells[currentCell].tileID = possibleTileIDs[UnityEngine.Random.Range(0, possibleTileIDs.Count)];
-        Debug.Log("tile placed: " + tgs.cells[currentCell].tileID.ToString() + " on current cell: " + currentCell.ToString());
     }
 
 
@@ -498,7 +507,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void AddNewNeighbours()
     {
-        foreach (var neighborCell in tgs.CellGetNeighbours(tgs.cells[currentCell]))
+        foreach (var neighborCell in tgs.CellGetNeighbours(tgs.cells[currentCellID]))
         {
             int neighborID = tgs.CellGetIndex(neighborCell);
             if (!stackCellIDs.Contains(neighborID) && tgs.cells[neighborID].tileID == -1)
@@ -510,11 +519,11 @@ public class WFCGenerator : MonoBehaviour
 
     private void UpdateUncollapsedNeighboursPatterns()
     {
-        int currentCellTileID = tgs.cells[currentCell].tileID;
+        // currentCellID, possiblePatterns
 
-        // get uncollapsed neighbours of current cell
+        // get neighbourCellIDs
         List<int> neighbourCellIDs = new List<int>();
-        foreach (var neighbourCell in tgs.CellGetNeighbours(tgs.cells[currentCell]))
+        foreach (var neighbourCell in tgs.CellGetNeighbours(currentCellID))
         {
             if (neighbourCell.tileID == -1)
             {
@@ -522,75 +531,54 @@ public class WFCGenerator : MonoBehaviour
             }
         }
 
-        // update their possible patterns
+        Debug.Log("current cell ID " + currentCellID + " ----------------------------------- ");
+
         foreach (var neighbourCellID in neighbourCellIDs)
         {
-            List<Pattern> neighborPossiblePatterns = tgs.cells[neighbourCellID].possiblePatterns;
-            for (int i = 0; i < neighborPossiblePatterns.Count; i++)
+            // make currentActualPattern arround neighbourCell
+            Pattern currentActualPattern;
+            MakeFullPattern(neighbourCellID, out currentActualPattern);
+
+            DebugPattern(currentActualPattern, "actual pattern: ");
+
+            List<Pattern> currentPossiblePatterns = tgs.cells[neighbourCellID].possiblePatterns;
+            // remove all possible patterns that don't match with the actual pattern
+            for (int i = 0; i < currentPossiblePatterns.Count; i++)
             {
-                if (!CheckAdjacencyAB(currentCellTileID, neighborPossiblePatterns[i].center))
+                if (!currentActualPattern.MatchesRotation(currentPossiblePatterns[i]))
                 {
-                    tgs.cells[neighbourCellID].possiblePatterns.Remove(patterns[i]);
+                    DebugPattern(currentPossiblePatterns[i], "removed pattern " + i + ": ");
+                    tgs.cells[neighbourCellID].possiblePatterns.Remove(currentPossiblePatterns[i]);
+                    i--;
                 }
             }
         }
-        Debug.Log("cell stack count: " + stackCellIDs.Count);
-        string stacktiles = "stack tile IDs: ";
-        for (var i = 0; i < stackCellIDs.Count; i++)
-        {
-            stacktiles += tgs.cells[stackCellIDs[i]].tileID.ToString();
-        }
-        Debug.Log(stacktiles);
     }
 
     private void PopStack()
     {
-        stackCellIDs.Remove(currentCell);
+        stackCellIDs.Remove(currentCellID);
     }
 
-    private bool CheckAdjacencyAB(int tileA, int tileB)
+    private bool MakeFullPattern(int cellID, out Pattern result)
     {
-        for (int i = 0; i < adjacencyMatrices.Length; i++)
-        {
-            if (adjacencyMatrices[i][tileIDs.IndexOf(tileA)][tileIDs.IndexOf(tileB)])
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private bool MakePattern(int cellID, out Pattern result)
-    {
-        List<int> neighbors = new List<int>();
+        List<int> neighbourCellIDs = new List<int>();
         foreach (var cell in tgs.CellGetNeighbours(cellID)) //TODO write custom get neighbors function that checks whether cell actually has 6 neighbors
         {
-            neighbors.Add(tgs.CellGetIndex(cell));
-        }
-        if (neighbors.Count < 6)
-        {
-            result = new Pattern();
-            return false;
+            neighbourCellIDs.Add(tgs.CellGetIndex(cell));
         }
         int center  = tgs.cells[cellID].tileID;
-        int bl      = tgs.cells[neighbors[0]].tileID;
-        int br      = tgs.cells[neighbors[1]].tileID;
-        int r       = tgs.cells[neighbors[2]].tileID;
-        int l       = tgs.cells[neighbors[3]].tileID;
-        int tr      = tgs.cells[neighbors[4]].tileID;
-        int tl      = tgs.cells[neighbors[5]].tileID;
+        int tr      = tgs.cells[neighbourCellIDs[0]].tileID;
+        int r       = tgs.cells[neighbourCellIDs[1]].tileID;
+        int br      = tgs.cells[neighbourCellIDs[2]].tileID;
+        int bl      = tgs.cells[neighbourCellIDs[3]].tileID;
+        int l       = tgs.cells[neighbourCellIDs[4]].tileID;
+        int tl      = tgs.cells[neighbourCellIDs[5]].tileID;
         result      = new Pattern(center, tr, r, br, bl, l, tl);
         if (result.IsFull())
         {
             return true;
         }
-        return false;
-    }
-
-    private bool GetAllNeighbours(out List<int> neighbours)
-    {
-
-        neighbours = new List<int>();
         return false;
     }
     
@@ -643,6 +631,23 @@ public class WFCGenerator : MonoBehaviour
 
         return array;
     }
+
+    private void Tgs_OnCellClick(TerrainGridSystem tgs, int cellIndex, int buttonIndex)
+    {
+        Debug.Log("2");
+    }
+
+    private void DebugPattern(Pattern p, string s)
+    {
+        Debug.Log(s);
+        Debug.Log("pattern: " + p.center
+                                 + p.topRight
+                                 + p.right
+                                 + p.bottomRight
+                                 + p.bottomLeft
+                                 + p.left
+                                 + p.topLeft);
+    }
     private void DebugAnalyzeStep()
     {
         if (!debug) { return; }
@@ -650,35 +655,13 @@ public class WFCGenerator : MonoBehaviour
         // pattern
         foreach (var pattern in patterns)
         {
-            /*
-            Debug.Log(pattern[0].cellID + " tile: " + pattern[0].tileID);   //bottom left
-            Debug.Log(pattern[1].cellID + " tile: " + pattern[1].tileID);   //bottom right
-            Debug.Log(pattern[2].cellID + " tile: " + pattern[2].tileID);   //right
-            Debug.Log(pattern[3].cellID + " tile: " + pattern[3].tileID);   //left
-            Debug.Log(pattern[4].cellID + " tile: " + pattern[4].tileID);   //top right
-            Debug.Log(pattern[5].cellID + " tile: " + pattern[5].tileID);   //top left
-            Debug.Log(pattern[6].cellID + " tile: " + pattern[6].tileID);   //center
-            Debug.Log(" ");
-            */
-        }
-
-        // matrices
-        for (int i = 0; i < adjacencyMatrices.Length; i++)
-        {
-            for (int k = 0; k < tileIDs.Count; k++)
-            {
-                for (int l = 0; l < tileIDs.Count; l++)
-                {
-                    Debug.Log("Matrix " + i + k + l + ": " + adjacencyMatrices[i][k][l]);
-                }
-            }
-            Debug.Log(" ");
-        }
-
-        // possible patterns
-        foreach (var n in stackCellIDs)
-        {
-            Debug.Log("pattern count of " + n + ": " + tgs.cells[n].possiblePatterns.Count);
+            Debug.Log("currentPattern: "   + pattern.center
+                                     + pattern.topRight
+                                     + pattern.right
+                                     + pattern.bottomRight
+                                     + pattern.bottomLeft
+                                     + pattern.left
+                                     + pattern.topLeft);
         }
     }
 }
