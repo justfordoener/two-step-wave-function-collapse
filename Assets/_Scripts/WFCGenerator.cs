@@ -187,13 +187,14 @@ public class WFCGenerator : MonoBehaviour
     List<Pattern>                       patterns;              
     List<int>                           tileIDs;                // according to GameObject[] tiles  
     List<int>                           stackCellIDs;
-
+    float                               startTime;
+    float                               endTime;
 
     void Start()
     {
         // Get a reference to Terrain Grid System's API
         Generate();
-        DisplayCells(ReadInput(layers.generatedTerrain));
+        //DisplayCells(ReadInput(layers.generatedTerrain));
     }
 
     private void Update()
@@ -224,7 +225,6 @@ public class WFCGenerator : MonoBehaviour
     private void DisplayNewCell(GameObject terrain)
     {
         Cell cell = tgs.cells[currentCellID];
-        Debug.Log(" AAAAAAAAAAAA" + cell.tileID);
         GameObject go = Instantiate(tiles[cell.tileID], tgs.CellGetPosition(cell, true), Quaternion.identity);
         go.transform.SetParent(terrain.transform);
     }
@@ -232,6 +232,7 @@ public class WFCGenerator : MonoBehaviour
 
     void Generate()
     {
+        startTime = Time.realtimeSinceStartup;
         InitGenerator();
         Analyze();
         InitGrid();
@@ -243,7 +244,11 @@ public class WFCGenerator : MonoBehaviour
             Observe();
             Propagate();
         }
+        tgs.showCells = false;
+        endTime = Time.realtimeSinceStartup - startTime;
+        Debug.Log(endTime.ToString());
         return;
+
     }
 
     // TODO: embedd this in the chunk system to only display cells inside render distance
@@ -268,7 +273,6 @@ public class WFCGenerator : MonoBehaviour
         inputCells              = new List<int>();
         stackCellIDs            = new List<int>();
         territoryDAGs           = new Node[tgs.territories.Count];
-        Debug.Log(territoryDAGs.Length);
 
         tgs.OnCellClick += Tgs_OnCellClick;
     }
@@ -328,7 +332,6 @@ public class WFCGenerator : MonoBehaviour
         {
             Node root = dag.GetComponent<Node>();
             territoryDAGs[i] = FillDAG(root, dag);
-            Debug.Log(territoryDAGs[i].biome);
         }
     }
     // recursive function that returns a node with lowest level of abstraction.
@@ -507,7 +510,7 @@ public class WFCGenerator : MonoBehaviour
         // set current cells tileID (if possible)
         if (possibleTileIDs.Count <= 0)
         {
-            Debug.LogError("current Cell has no possible tiles");
+            Debug.LogWarning("current Cell has no possible tiles");
             tgs.cells[currentCellID].tileID = biomeTileIDs[0];          // set biome standard tile to prevent holes
             return;
         } else
@@ -520,12 +523,14 @@ public class WFCGenerator : MonoBehaviour
                 if (rng < childWeight)
                 {
                     tgs.cells[currentCellID].tileID = possibleTileIDs[i];
+                    tgs.CellSetColor(tgs.cells[currentCellID], UnityEngine.Color.green);
+                    //tgs.CellFadeOut(tgs.cells[currentCellID], UnityEngine.Color.green, 0.2f);
                     //Debug.Log("place tile with ID " + possibleTileIDs[i]);
                     break;
                 }
                 lastWeight = childWeight;
             }
-            Debug.Log("possible tiles count: " + possibleTileIDs.Count + ", rng:" + rng + ", weighted sum: " + weightSum);
+            //Debug.Log("possible tiles count: " + possibleTileIDs.Count + ", rng:" + rng + ", weighted sum: " + weightSum);
         }
     }
 
@@ -551,8 +556,6 @@ public class WFCGenerator : MonoBehaviour
 
     private void UpdateUncollapsedNeighboursPatterns()
     {
-        // currentCellID, possiblePatterns
-
         // get neighbourCellIDs
         List<int> neighbourCellIDs = new List<int>();
         foreach (var neighbourCell in tgs.CellGetNeighbours(currentCellID))
@@ -563,15 +566,13 @@ public class WFCGenerator : MonoBehaviour
             }
         }
 
-        Debug.Log("current cell ID " + currentCellID + " ----------------------------------- ");
+        //Debug.Log("current cell ID " + currentCellID + " ----------------------------------- ");
 
         foreach (var neighbourCellID in neighbourCellIDs)
         {
             // make currentActualPattern arround neighbourCell
             Pattern currentActualPattern;
             MakeFullPattern(neighbourCellID, out currentActualPattern);
-
-            //DebugPattern(currentActualPattern, "actual pattern: ");
 
             List<Pattern> currentPossiblePatterns = tgs.cells[neighbourCellID].possiblePatterns;
             // remove all possible patterns that don't match with the actual pattern
@@ -666,7 +667,7 @@ public class WFCGenerator : MonoBehaviour
 
     private void Tgs_OnCellClick(TerrainGridSystem tgs, int cellIndex, int buttonIndex)
     {
-        Debug.Log("2");
+        Debug.Log(territoryDAGs[cellIndex].biome.ToString());
     }
 
     private void DebugPattern(Pattern p, string s)

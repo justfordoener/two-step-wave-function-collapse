@@ -156,7 +156,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4987730228149133470, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: weight
-      value: 0.15
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 7091371925797491369, guid: ca9ecd72daade284ca8edf5ea2e5e00c, type: 3}
       propertyPath: weight
@@ -486,9 +486,9 @@ MonoBehaviour:
   - {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
   - {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
   - {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
-  repeats: 1
-  debug: 1
-  startCell: 1275
+  repeats: 100000
+  debug: 0
+  startCell: 125250
 --- !u!33 &3192413712889324929
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -510,7 +510,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tiles:
-  - {fileID: 884258660595716319, guid: e8e87e43fc24eb74387c96fb80a3a6a1, type: 3}
+  - {fileID: 7254319901881392836, guid: cd80c8ff5d9eff64e89bb50a1d8e4be7, type: 3}
+  - {fileID: 2887587989839345457, guid: 819c4692903ba8b4a9676a66e84454f7, type: 3}
+  - {fileID: 1195679129604593402, guid: 4256a21c464b87a4891082f38b3112ce, type: 3}
+  - {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
+  - {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
+  - {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
+  repeats: 100000
 --- !u!23 &5460208986592764794
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -695,7 +701,7 @@ MonoBehaviour:
   _highlightMask: {fileID: 0}
   _overlayMode: 0
   _gridCenter: {x: 0, y: 0}
-  _gridScale: {x: 261.10666, y: 225.74994}
+  _gridScale: {x: 1300.3372, y: 1125.7498}
   _gridElevation: 0
   _gridElevationBase: 0
   _gridMinElevationMultiplier: 1
@@ -705,8 +711,8 @@ MonoBehaviour:
   _gridSurfaceDepthOffset: -1
   _gridSurfaceDepthOffsetTerritory: -1
   _gridRoughness: 0.01
-  _cellRowCount: 100
-  _cellColumnCount: 100
+  _cellRowCount: 500
+  _cellColumnCount: 500
   textures:
   - {fileID: 0}
   - {fileID: 0}
@@ -756,9 +762,9 @@ MonoBehaviour:
   _circularFadeFallOff: 50
   _enableGridEditor: 0
   cameraMain: {fileID: 963194227}
-  _numCells: 10000
+  _numCells: 250000
   _showCells: 1
-  _cellSize: {x: 2.6110666, y: 2.2575}
+  _cellSize: {x: 2.6006744, y: 2.2515001}
   _cellBorderColor: {r: 0.48659173, g: 0.49043074, b: 0.5294118, a: 1}
   _cellCustomBorderThickness: 0
   _cellBorderThickness: 2.13

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using TGS;
+using TGS.ClipperLib;
 using UnityEngine;
 
 
@@ -13,20 +14,32 @@ public class SimpleGenerator : MonoBehaviour
     [SerializeField]
     GameObject[] tiles = null;
 
+    [SerializeField]
+    int repeats = 10;
+
+    float startTime;
+    float endTime;
+
     // Start is called before the first frame update
     void Start()
     {
+        startTime = Time.realtimeSinceStartup;
+
         tgs = TerrainGridSystem.instance;
         FillCells();
         DisplayCells();
+
+        endTime = Time.realtimeSinceStartup - startTime;
+        Debug.Log(endTime.ToString());
     }
 
     void FillCells()
     {
-        foreach (var cell in tgs.cells)
+        for (int i = 0; i < repeats; i++)
         {
             int a = UnityEngine.Random.Range(0, tiles.Length);
-            cell.tag = a;
+            tgs.cells[i].tag = a;
+            tgs.CellSetColor(tgs.cells[i], UnityEngine.Color.green);
         }
     }
 
@@ -35,7 +48,7 @@ public class SimpleGenerator : MonoBehaviour
     {
         foreach (var cell in tgs.cells)
         {
-            Instantiate(tiles[cell.tag], tgs.CellGetPosition(cell, true), Quaternion.identity);
+            //Instantiate(tiles[cell.tag], tgs.CellGetPosition(cell, true), Quaternion.identity);
         }
     }
 }
