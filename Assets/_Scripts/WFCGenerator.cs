@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using TGS;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -194,7 +195,7 @@ public class WFCGenerator : MonoBehaviour
     {
         // Get a reference to Terrain Grid System's API
         Generate();
-        //DisplayCells(ReadInput(layers.generatedTerrain));
+        DisplayCells(ReadInput(layers.generatedTerrain));
     }
 
     private void Update()
@@ -523,8 +524,7 @@ public class WFCGenerator : MonoBehaviour
                 if (rng < childWeight)
                 {
                     tgs.cells[currentCellID].tileID = possibleTileIDs[i];
-                    tgs.CellSetColor(tgs.cells[currentCellID], UnityEngine.Color.green);
-                    //tgs.CellFadeOut(tgs.cells[currentCellID], UnityEngine.Color.green, 0.2f);
+                    //tgs.CellSetColor(tgs.cells[currentCellID], UnityEngine.Color.green);
                     //Debug.Log("place tile with ID " + possibleTileIDs[i]);
                     break;
                 }
@@ -599,6 +599,13 @@ public class WFCGenerator : MonoBehaviour
         foreach (var cell in tgs.CellGetNeighbours(cellID)) //TODO write custom get neighbors function that checks whether cell actually has 6 neighbors
         {
             neighbourCellIDs.Add(tgs.CellGetIndex(cell));
+        }
+
+        if (neighbourCellIDs.Count != 6)
+        {
+            Debug.Log("not enough neighbors");
+            result = new Pattern();
+            return false;
         }
         int center  = tgs.cells[cellID].tileID;
         int tr      = tgs.cells[neighbourCellIDs[0]].tileID;

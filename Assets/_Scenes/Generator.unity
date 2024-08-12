@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
+  m_IndirectSpecularColor: {r: 0.44658792, g: 0.49642283, b: 0.5748252, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -486,9 +486,9 @@ MonoBehaviour:
   - {fileID: 5313492251783761482, guid: 82b5523bf0b529e4d9881b20bdf23af8, type: 3}
   - {fileID: 6384991912948053824, guid: a64d446dc26be9e469100149c74e27db, type: 3}
   - {fileID: 1553039669435040874, guid: b3e80a9746f499745a8916c774e88fd4, type: 3}
-  repeats: 100000
+  repeats: 10000
   debug: 0
-  startCell: 125250
+  startCell: 5050
 --- !u!33 &3192413712889324929
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -661,6 +661,56 @@ MonoBehaviour:
   _isDirty: 0
   mouseIsOver: 0
   newInHierarchy: 0
+  _numCells: 10000
+  _showCells: 1
+  _cellSize: {x: 2.6110666, y: 2.2575}
+  _cellBorderColor: {r: 0.48659173, g: 0.49043074, b: 0.5294118, a: 1}
+  _cellCustomBorderThickness: 0
+  _cellBorderThickness: 2.13
+  _cellFillPadding: 0
+  _cellHighlightUseCellColor: 1
+  _cellHighlightColor: {r: 0, g: 0, b: 1, a: 0.7}
+  _cellHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
+  _cellHighlightBorderSize: 0
+  _cellHighlightBorderColor: {r: 1, g: 1, b: 1, a: 1}
+  _cellHighlightNonVisible: 1
+  _cellsFlat: 0
+  _gridFlatMask: {fileID: 0}
+  _cellsMaxSlope: 1
+  _cellsMaxHeightDifference: 0
+  _cellsMinimumAltitude: 0
+  _cellsMinimumAltitudeClampVertices: 0
+  _cellsMaximumAltitude: 0
+  _cellsMaximumAltitudeClampVertices: 0
+  _voronoiSerializationData: 
+  _pathFindingHeuristicFormula: 5
+  _pathFindingMaxSteps: 2000
+  _pathFindingMaxCost: 2000
+  _pathFindingUseDiagonals: 1
+  _pathFindingHeavyDiagonalsCost: 1.4
+  _pathFindingIncludeInvisibleCells: 1
+  _enableRectangleSelection: 0
+  territoriesTexture: {fileID: 0}
+  territoriesTextureNeutralColor: {r: 0, g: 0, b: 0, a: 0}
+  _territoriesHideNeutralCells: 0
+  _numTerritories: 10
+  _territoriesMaxIterations: 0
+  _territoriesAsymmetry: 0
+  _territoriesOrganic: 0
+  _showTerritories: 1
+  _showTerritoriesInteriorBorders: 0
+  _colorizeTerritories: 0
+  _colorizedTerritoriesAlpha: 0.71
+  _territoryHighlightColor: {r: 1, g: 0, b: 0, a: 0.7}
+  _territoryHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
+  _territoryFrontierColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  _territoryFrontiersThickness: 1
+  _territoryInteriorBorderThickness: 3
+  _territoryInteriorBorderPadding: -0.6
+  _territoryDisputedFrontierColor: {r: 0.23584908, g: 0.1534359, b: 0.099012114, a: 1}
+  _showTerritoriesOuterBorder: 1
+  _allowTerritoriesInsideTerritories: 0
+  _territoriesIgnoreHiddenCells: 0
   _terrain: {fileID: 0}
   _terrainObject: {fileID: 0}
   _multiTerrain: 0
@@ -701,7 +751,7 @@ MonoBehaviour:
   _highlightMask: {fileID: 0}
   _overlayMode: 0
   _gridCenter: {x: 0, y: 0}
-  _gridScale: {x: 1300.3372, y: 1125.7498}
+  _gridScale: {x: 261.10666, y: 225.74994}
   _gridElevation: 0
   _gridElevationBase: 0
   _gridMinElevationMultiplier: 1
@@ -711,8 +761,8 @@ MonoBehaviour:
   _gridSurfaceDepthOffset: -1
   _gridSurfaceDepthOffsetTerritory: -1
   _gridRoughness: 0.01
-  _cellRowCount: 500
-  _cellColumnCount: 500
+  _cellRowCount: 100
+  _cellColumnCount: 100
   textures:
   - {fileID: 0}
   - {fileID: 0}
@@ -762,53 +812,3 @@ MonoBehaviour:
   _circularFadeFallOff: 50
   _enableGridEditor: 0
   cameraMain: {fileID: 963194227}
-  _numCells: 250000
-  _showCells: 1
-  _cellSize: {x: 2.6006744, y: 2.2515001}
-  _cellBorderColor: {r: 0.48659173, g: 0.49043074, b: 0.5294118, a: 1}
-  _cellCustomBorderThickness: 0
-  _cellBorderThickness: 2.13
-  _cellFillPadding: 0
-  _cellHighlightUseCellColor: 1
-  _cellHighlightColor: {r: 0, g: 0, b: 1, a: 0.7}
-  _cellHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
-  _cellHighlightBorderSize: 0
-  _cellHighlightBorderColor: {r: 1, g: 1, b: 1, a: 1}
-  _cellHighlightNonVisible: 1
-  _cellsFlat: 0
-  _gridFlatMask: {fileID: 0}
-  _cellsMaxSlope: 1
-  _cellsMaxHeightDifference: 0
-  _cellsMinimumAltitude: 0
-  _cellsMinimumAltitudeClampVertices: 0
-  _cellsMaximumAltitude: 0
-  _cellsMaximumAltitudeClampVertices: 0
-  _voronoiSerializationData: 
-  _pathFindingHeuristicFormula: 5
-  _pathFindingMaxSteps: 2000
-  _pathFindingMaxCost: 2000
-  _pathFindingUseDiagonals: 1
-  _pathFindingHeavyDiagonalsCost: 1.4
-  _pathFindingIncludeInvisibleCells: 1
-  _enableRectangleSelection: 0
-  territoriesTexture: {fileID: 0}
-  territoriesTextureNeutralColor: {r: 0, g: 0, b: 0, a: 0}
-  _territoriesHideNeutralCells: 0
-  _numTerritories: 13
-  _territoriesMaxIterations: 0
-  _territoriesAsymmetry: 0
-  _territoriesOrganic: 0
-  _showTerritories: 1
-  _showTerritoriesInteriorBorders: 0
-  _colorizeTerritories: 0
-  _colorizedTerritoriesAlpha: 0.71
-  _territoryHighlightColor: {r: 1, g: 0, b: 0, a: 0.7}
-  _territoryHighlightColor2: {r: 0, g: 1, b: 0, a: 0.8}
-  _territoryFrontierColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
-  _territoryFrontiersThickness: 1
-  _territoryInteriorBorderThickness: 3
-  _territoryInteriorBorderPadding: -0.6
-  _territoryDisputedFrontierColor: {r: 0.23584908, g: 0.1534359, b: 0.099012114, a: 1}
-  _showTerritoriesOuterBorder: 1
-  _allowTerritoriesInsideTerritories: 0
-  _territoriesIgnoreHiddenCells: 0
